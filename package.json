@@ -1,0 +1,37 @@
+{
+  "name": "mama-aderonke-tributes",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Private family memorial and tribute collection website for Mama Aderonke Lydia Abike Ojo.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "preview": "vite preview",
+    "verify:exports": "node scripts/verify-docx.mjs && node scripts/verify-exports.mjs",
+    "verify:migrations": "node scripts/verify-migrations.mjs",
+    "verify": "npm run build && npm run verify:migrations && npm run verify:exports"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.117.3",
+    "docx": "^9.10.0",
+    "jspdf": "^4.2.1",
+    "lucide-react": "^1.55.0",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "react-router-dom": "^7.18.4"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.3",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.1.2",
+    "esbuild": "^0.28.2",
+    "jszip": "^3.10.2",
+    "pgsql-parser": "^18.2.10",
+    "tailwindcss": "^4.3.3",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.4"
+  }
+}
