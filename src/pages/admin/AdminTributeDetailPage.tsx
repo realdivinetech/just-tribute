@@ -1,13 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
-  AlertCircle,
   Archive,
   ArrowLeft,
   Check,
   ChevronDown,
   ChevronUp,
-  Loader2,
+  ExternalLink,
   RotateCcw,
   Save,
   X,
@@ -17,13 +16,7 @@ import { useAdminAuth } from "./AdminAuth";
 import { formatDateTime } from "../../lib/format";
 import { LIMITS } from "../../lib/validation";
 import type { Tribute, TributeStatus } from "../../lib/types";
-
-const STATUS_STYLES: Record<TributeStatus, string> = {
-  pending: "bg-gold/15 text-gold-deep",
-  approved: "bg-[#e6efe6] text-[#2f5d34]",
-  rejected: "bg-danger-soft text-danger",
-  archived: "bg-cream-deep text-ink-soft",
-};
+import { AlertBox, Field, LoadingRow, StatusBadge, TextInput, ToggleInput } from "./AdminUi";
 
 export default function AdminTributeDetailPage() {
   const { id = "" } = useParams();
@@ -184,51 +177,42 @@ export default function AdminTributeDetailPage() {
     await load();
   }
 
-  if (loading) {
-    return (
-      <div className="flex items-center gap-3 text-ink-soft">
-        <Loader2 size={18} className="animate-spin text-gold" aria-hidden />
-        Loading tribute…
-      </div>
-    );
-  }
+  if (loading) return <LoadingRow label="Loading tribute…" />;
 
   if (loadError || !tribute) {
     return (
       <div>
-        <div className="flex items-start gap-3 rounded-lg border border-danger/25 bg-danger-soft px-5 py-4 text-sm text-danger">
-          <AlertCircle size={16} className="mt-0.5 shrink-0" aria-hidden />
+        <AlertBox tone="error">
           <p>{loadError ?? "This tribute could not be found."}</p>
-        </div>
-        <Link to="/admin/tributes" className="btn btn-outline mt-5">
+        </AlertBox>
+        <Link to="/admin/tributes" className="admin-btn admin-btn-outline mt-5">
           <ArrowLeft size={15} aria-hidden /> Back to all tributes
         </Link>
       </div>
     );
   }
 
-  const originalChanged = tribute.original_text.trim() !== tribute.tribute_text.trim();
+  const originalChanged =
+    tribute.original_text.trim() !== tribute.tribute_text.trim();
 
   return (
     <div className="animate-fade-up">
       <Link
         to="/admin/tributes"
-        className="inline-flex items-center gap-1.5 text-sm text-ink-soft transition hover:text-burgundy"
+        className="inline-flex items-center gap-1.5 text-sm text-ink-soft transition hover:text-ink-strong"
       >
         <ArrowLeft size={15} aria-hidden /> All tributes
       </Link>
 
-      <div className="mt-5 flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="font-display text-3xl text-burgundy-deep sm:text-4xl">
+      <div className="mt-4 flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="text-2xl font-semibold tracking-tight text-ink-strong">
               {tribute.tribute_title || "Untitled tribute"}
             </h1>
-            <span className={`badge ${STATUS_STYLES[tribute.status] ?? ""}`}>
-              {tribute.status}
-            </span>
+            <StatusBadge status={tribute.status} />
           </div>
-          <p className="mt-2 text-sm text-ink-soft">
+          <p className="mt-1.5 text-sm text-ink-soft">
             {tribute.full_name}
             {tribute.relationship && ` · ${tribute.relationship}`}
             {tribute.organisation && ` · ${tribute.organisation}`}
@@ -236,7 +220,9 @@ export default function AdminTributeDetailPage() {
         </div>
 
         <div className="text-right text-xs text-ink-faint">
-          <p className="font-medium text-ink-soft">{tribute.reference_no}</p>
+          <p className="font-medium tabular-nums text-ink-soft">
+            {tribute.reference_no}
+          </p>
           <p className="mt-1">Submitted {formatDateTime(tribute.submitted_at)}</p>
           {tribute.reviewed_at && (
             <p className="mt-1">Reviewed {formatDateTime(tribute.reviewed_at)}</p>
@@ -244,170 +230,140 @@ export default function AdminTributeDetailPage() {
         </div>
       </div>
 
-      <div className="mt-7 grid gap-6 lg:grid-cols-[1.6fr_1fr]">
-        {/* Left: editing */}
-        <div className="space-y-6">
-          <section className="card p-6 sm:p-7">
-            <h2 className="font-display text-xl text-burgundy-deep">
-              Review and edit
-            </h2>
-            <p className="mt-1 text-sm text-ink-soft">
-              Edits here change what is typeset into the programme. The originally
-              submitted text is kept unchanged underneath.
-            </p>
-
-            <div className="mt-5 grid gap-4 sm:grid-cols-2">
-              <LabelledInput
-                id="full_name"
-                label="Full name"
-                value={fullName}
-                onChange={setFullName}
-              />
-              <LabelledInput
-                id="relationship"
-                label="Relationship"
-                value={relationship}
-                onChange={setRelationship}
-              />
-              <LabelledInput
-                id="organisation"
-                label="Organisation"
-                value={organisation}
-                onChange={setOrganisation}
-              />
-              <LabelledInput
-                id="tribute_title"
-                label="Tribute title"
-                value={tributeTitle}
-                onChange={setTributeTitle}
-              />
+      <div className="mt-6 grid gap-5 lg:grid-cols-[1.6fr_1fr]">
+        <div className="space-y-5">
+          <section className="panel">
+            <div className="panel-head">
+              <h2 className="panel-title">Review and edit</h2>
             </div>
+            <div className="panel-body space-y-4">
+              <p className="text-sm leading-relaxed text-ink-soft">
+                Edits here change what is typeset into the programme. The
+                originally submitted text is kept unchanged underneath.
+              </p>
 
-            <div className="mt-4">
-              <div className="flex items-baseline justify-between gap-3">
-                <label htmlFor="tribute_text" className="text-sm font-medium text-ink">
-                  Tribute text
-                </label>
-                <span className="text-xs text-ink-faint">
-                  {tributeText.length.toLocaleString()} /{" "}
-                  {LIMITS.tributeText.max.toLocaleString()}
-                </span>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <TextInput id="full_name" label="Full name" value={fullName} onChange={setFullName} />
+                <TextInput id="relationship" label="Relationship" value={relationship} onChange={setRelationship} />
+                <TextInput id="organisation" label="Organisation" value={organisation} onChange={setOrganisation} />
+                <TextInput id="tribute_title" label="Tribute title" value={tributeTitle} onChange={setTributeTitle} />
               </div>
-              <textarea
+
+              <Field
                 id="tribute_text"
-                rows={14}
-                value={tributeText}
-                onChange={(e) => setTributeText(e.target.value)}
-                className="field-input mt-2 resize-y"
-              />
-            </div>
-
-            <div className="mt-4">
-              <label htmlFor="internal_notes" className="text-sm font-medium text-ink">
-                Internal notes
-              </label>
-              <p className="mt-0.5 text-xs text-ink-faint">
-                Visible to administrators only. Never exported.
-              </p>
-              <textarea
-                id="internal_notes"
-                rows={3}
-                value={internalNotes}
-                maxLength={LIMITS.internalNotes.max}
-                onChange={(e) => setInternalNotes(e.target.value)}
-                placeholder="e.g. Confirm spelling of the church name with the contributor."
-                className="field-input mt-2 resize-y"
-              />
-            </div>
-
-            {saveMessage && (
-              <p className="mt-4 rounded-lg border border-[#2f5d34]/25 bg-[#e6efe6] px-4 py-3 text-sm text-[#2f5d34]">
-                {saveMessage}
-              </p>
-            )}
-
-            <div className="mt-5 flex flex-wrap gap-3">
-              <button
-                type="button"
-                onClick={() => void handleSaveEdits()}
-                disabled={saving}
-                className="btn btn-primary"
+                label="Tribute text"
+                hint={`${tributeText.length.toLocaleString()} / ${LIMITS.tributeText.max.toLocaleString()} characters`}
               >
-                {saving ? (
-                  <Loader2 size={15} className="animate-spin" aria-hidden />
-                ) : (
-                  <Save size={15} aria-hidden />
-                )}
-                Save changes
-              </button>
-              {tribute.status !== "pending" && (
+                <textarea
+                  id="tribute_text"
+                  rows={14}
+                  value={tributeText}
+                  onChange={(e) => setTributeText(e.target.value)}
+                  className="admin-input"
+                />
+              </Field>
+
+              <Field
+                id="internal_notes"
+                label="Internal notes"
+                hint="Visible to administrators only. Never exported."
+              >
+                <textarea
+                  id="internal_notes"
+                  rows={3}
+                  value={internalNotes}
+                  maxLength={LIMITS.internalNotes.max}
+                  onChange={(e) => setInternalNotes(e.target.value)}
+                  placeholder="e.g. Confirm spelling of the church name with the contributor."
+                  className="admin-input"
+                />
+              </Field>
+
+              {saveMessage && <AlertBox tone="ok">{saveMessage}</AlertBox>}
+
+              <div className="flex flex-wrap gap-3 pt-1">
                 <button
                   type="button"
-                  onClick={() => void handleRestoreToPending()}
+                  onClick={() => void handleSaveEdits()}
                   disabled={saving}
-                  className="btn btn-ghost"
+                  className="admin-btn admin-btn-primary"
                 >
-                  <RotateCcw size={15} aria-hidden /> Return to pending
+                  <Save size={15} aria-hidden /> Save changes
                 </button>
-              )}
+                {tribute.status !== "pending" && (
+                  <button
+                    type="button"
+                    onClick={() => void handleRestoreToPending()}
+                    disabled={saving}
+                    className="admin-btn admin-btn-ghost"
+                  >
+                    <RotateCcw size={15} aria-hidden /> Return to pending
+                  </button>
+                )}
+              </div>
             </div>
           </section>
 
           {originalChanged && (
-            <section className="card border-gold/40 p-6 sm:p-7">
-              <h2 className="font-display text-xl text-burgundy-deep">
-                Originally submitted text
-              </h2>
-              <p className="mt-1 text-sm text-ink-soft">
-                Preserved exactly as the contributor sent it on{" "}
-                {formatDateTime(tribute.submitted_at)}.
-              </p>
-              <div className="prose-tribute mt-4 max-h-96 overflow-y-auto rounded-lg border border-cream-deep bg-cream/40 p-5 text-sm text-ink-soft">
-                {tribute.original_text.split(/\n\s*\n/).map((block, i) => (
-                  <p key={i}>{block}</p>
-                ))}
+            <section className="panel">
+              <div className="panel-head">
+                <h2 className="panel-title">Originally submitted text</h2>
+              </div>
+              <div className="panel-body">
+                <p className="text-sm leading-relaxed text-ink-soft">
+                  Preserved exactly as the contributor sent it on{" "}
+                  {formatDateTime(tribute.submitted_at)}.
+                </p>
+                <div className="prose-tribute mt-4 max-h-96 overflow-y-auto rounded-lg border border-line bg-canvas p-5 text-sm text-ink-soft">
+                  {tribute.original_text.split(/\n\s*\n/).map((block, i) => (
+                    <p key={i}>{block}</p>
+                  ))}
+                </div>
               </div>
             </section>
           )}
 
-          <section className="card p-6 sm:p-7">
-            <h2 className="font-display text-xl text-burgundy-deep">
-              Photograph submitted
-            </h2>
-            {photoUrl ? (
-              <div className="mt-4 flex flex-wrap items-center gap-4">
-                <img
-                  src={photoUrl}
-                  alt={`Photograph submitted with the tribute by ${tribute.full_name}`}
-                  className="h-40 w-40 rounded-lg border border-cream-deep object-cover"
-                />
-                <a
-                  href={photoUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="btn btn-outline"
-                >
-                  Open full size
-                </a>
-              </div>
-            ) : (
-              <p className="mt-3 text-sm text-ink-soft">
-                No photograph was submitted with this tribute.
-              </p>
-            )}
+          <section className="panel">
+            <div className="panel-head">
+              <h2 className="panel-title">Photograph submitted</h2>
+            </div>
+            <div className="panel-body">
+              {photoUrl ? (
+                <div className="flex flex-wrap items-center gap-4">
+                  <img
+                    src={photoUrl}
+                    alt={`Photograph submitted with the tribute by ${tribute.full_name}`}
+                    className="h-40 w-40 rounded-lg border border-line object-cover"
+                  />
+                  <a
+                    href={photoUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="admin-btn admin-btn-outline"
+                  >
+                    <ExternalLink size={15} aria-hidden /> Open full size
+                  </a>
+                </div>
+              ) : (
+                <p className="text-sm text-ink-soft">
+                  No photograph was submitted with this tribute.
+                </p>
+              )}
+            </div>
           </section>
         </div>
 
-        {/* Right: actions */}
-        <div className="space-y-6">
-          <section className="card p-6">
-            <h2 className="font-display text-xl text-burgundy-deep">Decision</h2>
-            <div className="mt-4 space-y-2">
+        <div className="space-y-5">
+          <section className="panel">
+            <div className="panel-head">
+              <h2 className="panel-title">Decision</h2>
+            </div>
+            <div className="panel-body space-y-2">
               <button
                 type="button"
                 onClick={() => void handleStatus("approved")}
                 disabled={saving || tribute.status === "approved"}
-                className="btn btn-gold w-full"
+                className="admin-btn admin-btn-primary w-full"
               >
                 <Check size={15} aria-hidden /> Approve tribute
               </button>
@@ -415,7 +371,7 @@ export default function AdminTributeDetailPage() {
                 type="button"
                 onClick={() => void handleStatus("rejected")}
                 disabled={saving || tribute.status === "rejected"}
-                className="btn btn-outline w-full"
+                className="admin-btn admin-btn-danger w-full"
               >
                 <X size={15} aria-hidden /> Reject
               </button>
@@ -423,123 +379,100 @@ export default function AdminTributeDetailPage() {
                 type="button"
                 onClick={() => void handleStatus("archived")}
                 disabled={saving || tribute.status === "archived"}
-                className="btn btn-ghost w-full"
+                className="admin-btn admin-btn-ghost w-full"
               >
                 <Archive size={15} aria-hidden /> Archive
               </button>
+              <p className="pt-1 text-xs leading-relaxed text-ink-faint">
+                Archiving keeps the record but removes it from active review
+                lists. Nothing is deleted.
+              </p>
             </div>
-            <p className="mt-3 text-xs leading-relaxed text-ink-faint">
-              Archiving keeps the record but removes it from active review
-              lists. Nothing is deleted.
-            </p>
           </section>
 
-          <section className="card p-6">
-            <h2 className="font-display text-xl text-burgundy-deep">
-              Burial programme
-            </h2>
-
-            <label className="mt-4 flex cursor-pointer items-start gap-3 text-sm text-ink-soft">
-              <input
-                type="checkbox"
-                checked={included}
-                onChange={() => void handleToggleIncluded()}
-                disabled={saving || tribute.status !== "approved"}
-                className="mt-0.5 h-4 w-4 accent-[#748a6d]"
-              />
-              <span>
-                <span className="font-medium text-ink">Include in programme</span>
-                {tribute.status !== "approved" && (
-                  <span className="mt-1 block text-xs text-ink-faint">
-                    Approve the tribute first.
-                  </span>
-                )}
-              </span>
-            </label>
-
-            <div className="mt-5">
-              <p className="text-sm font-medium text-ink">Position</p>
-              {tribute.programme_order === null ? (
-                <p className="mt-1 text-xs text-ink-faint">
-                  Not ordered yet. Use{" "}
-                  <Link to="/admin/programme" className="text-burgundy underline">
-                    Programme export
-                  </Link>{" "}
-                  to arrange the running order.
-                </p>
-              ) : (
-                <>
-                  <p className="mt-1 text-sm text-ink-soft">
-                    Currently number {tribute.programme_order} in the programme.
-                  </p>
-                  <div className="mt-3 flex gap-2">
-                    <button
-                      type="button"
-                      onClick={() => void handleReorder("up")}
-                      disabled={saving}
-                      className="btn btn-outline px-3 py-2 text-xs"
-                    >
-                      <ChevronUp size={14} aria-hidden /> Move up
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => void handleReorder("down")}
-                      disabled={saving}
-                      className="btn btn-outline px-3 py-2 text-xs"
-                    >
-                      <ChevronDown size={14} aria-hidden /> Move down
-                    </button>
-                  </div>
-                </>
-              )}
+          <section className="panel">
+            <div className="panel-head">
+              <h2 className="panel-title">Burial programme</h2>
             </div>
+            <div className="panel-body">
+              <ToggleInput
+                id="included"
+                label="Include in programme"
+                checked={included}
+                disabled={saving || tribute.status !== "approved"}
+                onChange={() => void handleToggleIncluded()}
+                hint={
+                  tribute.status !== "approved"
+                    ? "Approve the tribute first."
+                    : undefined
+                }
+              />
 
-            <button
-              type="button"
-              onClick={() => navigate("/admin/programme")}
-              className="btn btn-outline mt-5 w-full"
-            >
-              Open programme export
-            </button>
+              <div className="mt-5">
+                <p className="admin-label">Position</p>
+                {tribute.programme_order === null ? (
+                  <p className="admin-help">
+                    Not ordered yet. Use{" "}
+                    <Link to="/admin/programme" className="text-accent underline">
+                      Programme export
+                    </Link>{" "}
+                    to arrange the running order.
+                  </p>
+                ) : (
+                  <>
+                    <p className="mt-1 text-sm text-ink-soft">
+                      Currently number{" "}
+                      <span className="font-semibold tabular-nums text-ink-strong">
+                        {tribute.programme_order}
+                      </span>{" "}
+                      in the programme.
+                    </p>
+                    <div className="mt-3 flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => void handleReorder("up")}
+                        disabled={saving}
+                        className="admin-btn admin-btn-outline admin-btn-sm"
+                      >
+                        <ChevronUp size={14} aria-hidden /> Move up
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void handleReorder("down")}
+                        disabled={saving}
+                        className="admin-btn admin-btn-outline admin-btn-sm"
+                      >
+                        <ChevronDown size={14} aria-hidden /> Move down
+                      </button>
+                    </div>
+                  </>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => navigate("/admin/programme")}
+                className="admin-btn admin-btn-outline mt-5 w-full"
+              >
+                Open programme export
+              </button>
+            </div>
           </section>
 
           {actionError && (
-            <div className="flex items-start gap-3 rounded-lg border border-danger/25 bg-danger-soft px-4 py-3 text-sm text-danger">
-              <AlertCircle size={15} className="mt-0.5 shrink-0" aria-hidden />
+            <AlertBox tone="error">
               <p className="break-words">{actionError}</p>
-            </div>
+            </AlertBox>
           )}
 
           {user && (
-            <p className="text-xs text-ink-faint">
+            <p className="text-xs leading-relaxed text-ink-faint">
               Signed in as {user.email}. All changes are recorded against your
               account.
             </p>
           )}
         </div>
       </div>
-    </div>
-  );
-}
-
-function LabelledInput(props: {
-  id: string;
-  label: string;
-  value: string;
-  onChange: (v: string) => void;
-}) {
-  return (
-    <div>
-      <label htmlFor={props.id} className="text-sm font-medium text-ink">
-        {props.label}
-      </label>
-      <input
-        id={props.id}
-        type="text"
-        value={props.value}
-        onChange={(e) => props.onChange(e.target.value)}
-        className="field-input mt-2"
-      />
     </div>
   );
 }

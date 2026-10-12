@@ -1,8 +1,9 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowLeft, Loader2, LockKeyhole } from "lucide-react";
+import { ArrowLeft, Loader2, ShieldCheck } from "lucide-react";
 import { getSupabase, isSupabaseConfigured } from "../../lib/supabase";
 import { AdminAuthProvider, useAdminAuth } from "./AdminAuth";
+import { AlertBox } from "./AdminUi";
 
 function LoginForm() {
   const navigate = useNavigate();
@@ -43,37 +44,70 @@ function LoginForm() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-ivory px-5 py-14">
-      <div className="w-full max-w-md">
-        <Link
-          to="/"
-          className="mb-8 inline-flex items-center gap-1.5 text-sm text-ink-soft transition hover:text-burgundy"
-        >
+    <div className="admin-root min-h-screen bg-canvas lg:flex">
+      {/* Brand panel */}
+      <div className="hidden bg-side px-12 py-14 text-white lg:flex lg:w-[42%] lg:flex-col lg:justify-between xl:px-16">
+        <Link to="/" className="inline-flex items-center gap-2 text-sm text-side-text transition hover:text-white">
           <ArrowLeft size={15} aria-hidden /> Back to the memorial page
         </Link>
 
-        <div className="card p-8 sm:p-10">
-          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-cream text-burgundy">
-            <LockKeyhole size={19} strokeWidth={1.7} aria-hidden />
+        <div className="py-10">
+          <span
+            aria-hidden
+            className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent text-base font-semibold text-white"
+          >
+            A
           </span>
-          <h1 className="mt-5 font-display text-3xl text-burgundy-deep">
+          <h1 className="mt-6 text-3xl font-semibold tracking-tight text-white">
             Family administration
           </h1>
-          <p className="mt-2 text-sm leading-relaxed text-ink-soft">
-            Sign in to review tributes, approve them for the burial programme,
-            and export the finished document.
+          <p className="mt-3 max-w-sm text-sm leading-relaxed text-side-text">
+            A private workspace for reviewing tributes, approving them for the
+            burial programme, and exporting the finished document.
+          </p>
+          <div className="mt-8 space-y-2.5 text-sm text-side-text">
+            <p className="flex items-center gap-2.5">
+              <ShieldCheck size={16} className="shrink-0 text-accent" aria-hidden />
+              Accounts are created by the family, never registered publicly.
+            </p>
+            <p className="flex items-center gap-2.5">
+              <ShieldCheck size={16} className="shrink-0 text-accent" aria-hidden />
+              Telephone numbers and email addresses are never exported.
+            </p>
+          </div>
+        </div>
+
+        <p className="text-[0.6875rem] leading-relaxed text-side-text">
+          In loving memory of Mama Aderonke Lydia Abike Ojo
+        </p>
+      </div>
+
+      {/* Form panel */}
+      <div className="flex flex-1 items-center justify-center px-5 py-12 sm:px-8">
+        <div className="w-full max-w-sm">
+          <Link
+            to="/"
+            className="mb-8 inline-flex items-center gap-1.5 text-sm text-ink-soft transition hover:text-ink-strong lg:hidden"
+          >
+            <ArrowLeft size={15} aria-hidden /> Back to the memorial page
+          </Link>
+
+          <h2 className="text-2xl font-semibold tracking-tight text-ink-strong">
+            Sign in
+          </h2>
+          <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">
+            Use the administrator account your family has provisioned.
           </p>
 
           {!isSupabaseConfigured && (
-            <p className="mt-5 rounded-lg border border-danger/25 bg-danger-soft px-4 py-3 text-sm text-danger">
-              Supabase is not configured. Add your keys to <code>.env</code>{" "}
-              first.
-            </p>
+            <AlertBox tone="error" className="mt-5">
+              Supabase is not configured. Add your keys to <code>.env</code> first.
+            </AlertBox>
           )}
 
-          <form onSubmit={handleSubmit} className="mt-7 space-y-5" noValidate>
+          <form onSubmit={handleSubmit} className="mt-7 space-y-4" noValidate>
             <div>
-              <label htmlFor="email" className="text-sm font-medium text-ink">
+              <label htmlFor="email" className="admin-label">
                 Email address
               </label>
               <input
@@ -83,12 +117,12 @@ function LoginForm() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="field-input mt-2"
+                className="admin-input"
               />
             </div>
 
             <div>
-              <label htmlFor="password" className="text-sm font-medium text-ink">
+              <label htmlFor="password" className="admin-label">
                 Password
               </label>
               <input
@@ -98,24 +132,24 @@ function LoginForm() {
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="field-input mt-2"
+                className="admin-input"
               />
             </div>
 
             {error && (
-              <p role="alert" className="text-sm text-danger">
-                {error}
-              </p>
+              <AlertBox tone="error">
+                <p>{error}</p>
+              </AlertBox>
             )}
 
             <button
               type="submit"
-              className="btn btn-primary w-full py-3"
+              className="admin-btn admin-btn-primary w-full py-2.5"
               disabled={submitting || !isSupabaseConfigured}
             >
               {submitting ? (
                 <>
-                  <Loader2 size={16} className="animate-spin" aria-hidden />
+                  <Loader2 size={15} className="animate-spin" aria-hidden />
                   Signing in…
                 </>
               ) : (

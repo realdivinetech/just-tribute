@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { AlertCircle, Loader2, Search } from "lucide-react";
+import { ChevronRight, Image, Search } from "lucide-react";
 import { getSupabase } from "../../lib/supabase";
 import { formatDateTime, truncate } from "../../lib/format";
 import type { Tribute, TributeStatus } from "../../lib/types";
+import { AlertBox, LoadingRow, PageHeader, StatusBadge } from "./AdminUi";
 
-const STATUS_TABS: { value: TributeStatus | "all" | "in-programme"; label: string }[] = [
+type Tab = TributeStatus | "all" | "in-programme";
+
+const STATUS_TABS: { value: Tab; label: string }[] = [
   { value: "all", label: "All" },
   { value: "pending", label: "Pending" },
   { value: "approved", label: "Approved" },
@@ -14,19 +17,12 @@ const STATUS_TABS: { value: TributeStatus | "all" | "in-programme"; label: strin
   { value: "archived", label: "Archived" },
 ];
 
-const STATUS_STYLES: Record<TributeStatus, string> = {
-  pending: "bg-gold/15 text-gold-deep",
-  approved: "bg-[#e6efe6] text-[#2f5d34]",
-  rejected: "bg-danger-soft text-danger",
-  archived: "bg-cream-deep text-ink-soft",
-};
-
 export default function AdminTributesPage() {
   const [tributes, setTributes] = useState<Tribute[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
-  const [tab, setTab] = useState<TributeStatus | "all" | "in-programme">("all");
+  const [tab, setTab] = useState<Tab>("all");
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -55,11 +51,7 @@ export default function AdminTributesPage() {
     const needle = query.trim().toLowerCase();
     return tributes.filter((t) => {
       if (tab === "in-programme" && !t.included_in_programme) return false;
-      if (
-        tab !== "all" &&
-        tab !== "in-programme" &&
-        t.status !== tab
-      ) {
+      if (tab !== "all" && tab !== "in-programme" && t.status !== tab) {
         return false;
       }
       if (!needle) return true;
@@ -95,22 +87,50 @@ export default function AdminTributesPage() {
 
   return (
     <div className="animate-fade-up">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="eyebrow">All submissions</p>
-          <h1 className="mt-2 font-display text-3xl text-burgundy-deep sm:text-4xl">
-            Tributes
-          </h1>
-        </div>
-        <p className="text-sm text-ink-soft">
-          {tributes.length} total · {counts.pending} awaiting review
-        </p>
-      </div>
+      <PageHeader
+        eyebrow="All submissions"
+        title="Tributes"
+        actions={
+          <p className="text-sm text-ink-soft">
+            <span className="font-semibold text-ink-strong">
+              {tributes.length}
+            </span>{" "}
+            total ·{" "}
+            <span className="font-semibold text-warn">
+              {counts.pending}
+            </span>{" "}
+            awaiting review
+          </p>
+        }
+      />
 
-      <div className="mt-7 flex flex-wrap items-center gap-3">
+      {!loading && !error && tributes.length > 0 && (
+        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="stat-tile">
+            <span className="stat-value">{counts.all}</span>
+            <span className="stat-label">Total tributes</span>
+          </div>
+          <div className="stat-tile">
+            <span className="stat-value text-warn">{counts.pending}</span>
+            <span className="stat-label">Awaiting review</span>
+          </div>
+          <div className="stat-tile">
+            <span className="stat-value text-ok">{counts.approved}</span>
+            <span className="stat-label">Approved</span>
+          </div>
+          <div className="stat-tile">
+            <span className="stat-value text-accent">
+              {counts["in-programme"]}
+            </span>
+            <span className="stat-label">In programme</span>
+          </div>
+        </div>
+      )}
+
+      <div className="mt-6 flex flex-wrap items-center gap-3">
         <div className="relative min-w-64 flex-1">
           <Search
-            size={16}
+            size={15}
             aria-hidden
             className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-faint"
           />
@@ -119,55 +139,51 @@ export default function AdminTributesPage() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search by name, title, organisation or reference…"
-            className="field-input pl-9"
+            className="admin-input !mt-0 pl-9"
             aria-label="Search tributes"
           />
         </div>
       </div>
 
-      <div className="mt-4 flex flex-wrap gap-1 border-b border-cream-deep">
+      <div
+        role="tablist"
+        aria-label="Filter tributes by status"
+        className="mt-4 flex flex-wrap gap-1.5"
+      >
         {STATUS_TABS.map((t) => (
           <button
             key={t.value}
+            role="tab"
             type="button"
+            aria-selected={tab === t.value}
             onClick={() => setTab(t.value)}
-            className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium transition ${
-              tab === t.value
-                ? "border-burgundy text-burgundy"
-                : "border-transparent text-ink-soft hover:text-burgundy"
-            }`}
+            className="tab-pill"
           >
             {t.label}
-            <span className="ml-1.5 text-xs text-ink-faint">
-              {counts[t.value] ?? 0}
-            </span>
+            <span className="tab-count">{counts[t.value] ?? 0}</span>
           </button>
         ))}
       </div>
 
-      {loading && (
-        <div className="mt-10 flex items-center gap-3 text-ink-soft">
-          <Loader2 size={18} className="animate-spin text-gold" aria-hidden />
-          Loading tributes…
-        </div>
-      )}
+      {loading && <LoadingRow label="Loading tributes…" />}
 
       {error && !loading && (
-        <div className="mt-8 flex items-start gap-3 rounded-lg border border-danger/25 bg-danger-soft px-5 py-4 text-sm text-danger">
-          <AlertCircle size={16} className="mt-0.5 shrink-0" aria-hidden />
-          <div>
-            <p className="font-medium">Could not load tributes</p>
-            <p className="mt-1 break-words">{error}</p>
-            <button type="button" onClick={() => void load()} className="btn btn-outline mt-3 px-3 py-1.5 text-xs">
-              Try again
-            </button>
-          </div>
-        </div>
+        <AlertBox tone="error" className="mt-8">
+          <p className="font-medium">Could not load tributes</p>
+          <p className="mt-1 break-words">{error}</p>
+          <button
+            type="button"
+            onClick={() => void load()}
+            className="admin-btn admin-btn-outline admin-btn-sm mt-3"
+          >
+            Try again
+          </button>
+        </AlertBox>
       )}
 
       {!loading && !error && filtered.length === 0 && (
-        <div className="mt-10 rounded-lg border border-dashed border-cream-deep bg-cream/40 px-6 py-12 text-center">
-          <p className="font-display text-xl text-burgundy-deep">
+        <div className="mt-8 rounded-xl border border-dashed border-line-strong bg-panel px-6 py-14 text-center">
+          <p className="text-lg font-semibold text-ink-strong">
             {query || tab !== "all"
               ? "No tributes match this view"
               : "No tributes submitted yet"}
@@ -181,49 +197,66 @@ export default function AdminTributesPage() {
       )}
 
       {!loading && !error && filtered.length > 0 && (
-        <ul className="mt-6 space-y-3">
+        <ul className="mt-5 space-y-2.5">
           {filtered.map((t) => (
             <li key={t.id}>
               <Link
                 to={`/admin/tributes/${t.id}`}
-                className="card block p-5 transition hover:border-gold/50 hover:shadow-[0_10px_30px_-20px_rgba(75,18,27,0.4)]"
+                className="row-card group grid gap-3 sm:grid-cols-[auto_1fr_auto] sm:items-start"
               >
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="font-display text-xl text-burgundy-deep">
-                        {t.tribute_title}
-                      </h2>
-                      <span
-                        className={`badge ${STATUS_STYLES[t.status] ?? ""}`}
-                      >
-                        {t.status}
+                <div className="flex items-center gap-2 sm:block">
+                  {t.photo_path ? (
+                    <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-accent-mist text-accent">
+                      <Image size={17} aria-hidden />
+                    </span>
+                  ) : (
+                    <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-canvas text-ink-faint">
+                      <span className="text-base font-semibold">
+                        {t.full_name.trim().charAt(0).toUpperCase()}
                       </span>
-                      {t.included_in_programme && (
-                        <span className="badge bg-sage-mist text-sage-deep">
-                          In programme
-                        </span>
-                      )}
-                    </div>
-                    <p className="mt-1 text-sm text-ink-soft">
-                      {t.full_name}
-                      {t.relationship && ` · ${t.relationship}`}
-                      {t.organisation && ` · ${t.organisation}`}
-                    </p>
-                    <p className="mt-2 text-sm leading-relaxed text-ink-faint">
-                      {truncate(t.tribute_text, 150)}
-                    </p>
-                  </div>
+                    </span>
+                  )}
+                </div>
 
-                  <div className="shrink-0 text-right text-xs text-ink-faint">
-                    <p className="font-medium text-ink-soft">{t.reference_no}</p>
-                    <p className="mt-1">{formatDateTime(t.submitted_at)}</p>
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="text-[0.9375rem] font-semibold text-ink-strong">
+                      {t.tribute_title}
+                    </h2>
+                    <StatusBadge status={t.status} />
+                    {t.included_in_programme && (
+                      <span className="inline-flex items-center rounded-full bg-accent-mist px-2 py-0.5 text-[0.6875rem] font-semibold uppercase tracking-wide text-accent">
+                        In programme
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-0.5 truncate text-sm text-ink-soft">
+                    {t.full_name}
+                    {t.relationship && ` · ${t.relationship}`}
+                    {t.organisation && ` · ${t.organisation}`}
+                  </p>
+                  <p className="mt-1.5 line-clamp-2 text-[0.8125rem] leading-relaxed text-ink-faint">
+                    {truncate(t.tribute_text, 150)}
+                  </p>
+                </div>
+
+                <div className="flex shrink-0 items-center gap-3 sm:flex-col sm:items-end sm:gap-1">
+                  <div className="text-right text-xs text-ink-faint">
+                    <p className="font-medium tabular-nums text-ink-soft">
+                      {t.reference_no}
+                    </p>
+                    <p className="mt-0.5">{formatDateTime(t.submitted_at)}</p>
                     {t.programme_order !== null && (
-                      <p className="mt-1 text-gold-deep">
+                      <p className="mt-0.5 text-accent">
                         Order #{t.programme_order}
                       </p>
                     )}
                   </div>
+                  <ChevronRight
+                    size={16}
+                    aria-hidden
+                    className="shrink-0 text-ink-faint transition group-hover:text-accent sm:hidden"
+                  />
                 </div>
               </Link>
             </li>

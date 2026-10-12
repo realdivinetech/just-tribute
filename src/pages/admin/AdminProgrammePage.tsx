@@ -1,12 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  AlertCircle,
   ChevronDown,
   ChevronUp,
   Download,
   FileText,
   FileType2,
-  Loader2,
   ScrollText,
 } from "lucide-react";
 import { getSupabase } from "../../lib/supabase";
@@ -21,6 +19,14 @@ import { downloadDocx, downloadPdf, downloadTxt, logExport, toProgrammeEntries }
 import { buildPreviewBlocks, estimatePageCount } from "../../export/preview";
 import { publicPortraitUrl } from "../../lib/useProgrammeConfig";
 import type { Tribute } from "../../lib/types";
+import {
+  AlertBox,
+  LoadingRow,
+  NumberInput,
+  PageHeader,
+  SelectInput,
+  ToggleInput,
+} from "./AdminUi";
 
 type ExportFormat = "docx" | "pdf" | "txt";
 
@@ -186,289 +192,302 @@ export default function AdminProgrammePage() {
   }
 
   if (loading) {
-    return (
-      <div className="flex items-center gap-3 text-ink-soft">
-        <Loader2 size={18} className="animate-spin text-gold" aria-hidden />
-        Preparing the programme…
-      </div>
-    );
+    return <LoadingRow label="Preparing the programme…" />;
   }
 
   if (loadError) {
     return (
-      <div className="flex items-start gap-3 rounded-lg border border-danger/25 bg-danger-soft px-5 py-4 text-sm text-danger">
-        <AlertCircle size={16} className="mt-0.5 shrink-0" aria-hidden />
+      <AlertBox tone="error">
         <p className="break-words">{loadError}</p>
-      </div>
+      </AlertBox>
     );
   }
 
   return (
     <div className="animate-fade-up">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="eyebrow">Prepare burial programme tributes</p>
-          <h1 className="mt-2 font-display text-3xl text-burgundy-deep sm:text-4xl">
-            Programme export
-          </h1>
-        </div>
-        <p className="text-sm text-ink-soft">
-          {approved.length} approved · {orderedSelected.length} selected
-        </p>
-      </div>
+      <PageHeader
+        eyebrow="Prepare burial programme tributes"
+        title="Programme export"
+        actions={
+          <p className="text-sm text-ink-soft">
+            <span className="font-semibold text-ink-strong">
+              {approved.length}
+            </span>{" "}
+            approved ·{" "}
+            <span className="font-semibold text-accent">
+              {orderedSelected.length}
+            </span>{" "}
+            selected
+          </p>
+        }
+      />
 
-      <div className="mt-8 grid gap-6 xl:grid-cols-[1fr_1.1fr]">
+      <div className="mt-6 grid gap-5 xl:grid-cols-[1fr_1.1fr]">
         {/* Left column: selection + settings */}
-        <div className="space-y-6">
-          <section className="card p-6 sm:p-7">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="font-display text-xl text-burgundy-deep">
-                1. Choose tributes
+        <div className="space-y-5">
+          <section className="panel">
+            <div className="panel-head">
+              <h2 className="panel-title">
+                <span className="panel-step">1</span>
+                Choose tributes
               </h2>
-              <div className="flex gap-2">
-                <button type="button" onClick={selectAll} className="btn btn-ghost px-2 py-1 text-xs">
+              <div className="flex gap-1">
+                <button type="button" onClick={selectAll} className="admin-btn admin-btn-ghost admin-btn-sm">
                   Select all
                 </button>
-                <button type="button" onClick={clearSelection} className="btn btn-ghost px-2 py-1 text-xs">
+                <button type="button" onClick={clearSelection} className="admin-btn admin-btn-ghost admin-btn-sm">
                   Clear
                 </button>
               </div>
             </div>
 
-            {approved.length === 0 ? (
-              <div className="mt-4 rounded-lg border border-dashed border-cream-deep bg-cream/40 px-5 py-8 text-center">
-                <p className="font-display text-lg text-burgundy-deep">
-                  No approved tributes yet
-                </p>
-                <p className="mt-2 text-sm text-ink-soft">
-                  Approve tributes from the Tributes screen and they will appear
-                  here ready to compile.
-                </p>
-              </div>
-            ) : (
-              <ol className="mt-4 space-y-2">
-                {approved.map((t) => {
-                  const isSelected = selectedIds.has(t.id);
-                  const position = orderedSelected.findIndex((x) => x.id === t.id);
-                  return (
-                    <li
-                      key={t.id}
-                      className={`rounded-lg border px-4 py-3 transition ${
-                        isSelected
-                          ? "border-gold/50 bg-cream/60"
-                          : "border-cream-deep bg-transparent opacity-70"
-                      }`}
-                    >
-                      <div className="flex items-start gap-3">
-                        <input
-                          type="checkbox"
-                          checked={isSelected}
-                          onChange={() => toggleSelected(t.id)}
-                          aria-label={`Include ${t.tribute_title}`}
-                          className="mt-1 h-4 w-4 shrink-0 accent-[#748a6d]"
-                        />
-                        <div className="min-w-0 flex-1">
-                          <p className="font-medium text-ink">{t.tribute_title}</p>
-                          <p className="mt-0.5 text-xs text-ink-soft">
-                            {t.full_name}
-                            {t.relationship && ` · ${t.relationship}`}
-                          </p>
-                        </div>
-                        {isSelected && (
-                          <div className="flex shrink-0 items-center gap-1">
-                            <span className="mr-1 text-xs text-gold-deep">
-                              {position + 1}
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => void move(t.id, "up")}
-                              disabled={position === 0}
-                              aria-label="Move earlier"
-                              className="rounded p-1 text-ink-soft transition hover:bg-cream-deep hover:text-burgundy disabled:opacity-30"
-                            >
-                              <ChevronUp size={14} aria-hidden />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => void move(t.id, "down")}
-                              disabled={position === orderedSelected.length - 1}
-                              aria-label="Move later"
-                              className="rounded p-1 text-ink-soft transition hover:bg-cream-deep hover:text-burgundy disabled:opacity-30"
-                            >
-                              <ChevronDown size={14} aria-hidden />
-                            </button>
+            <div className="panel-body">
+              {approved.length === 0 ? (
+                <div className="rounded-lg border border-dashed border-line-strong bg-canvas px-5 py-8 text-center">
+                  <p className="text-base font-semibold text-ink-strong">
+                    No approved tributes yet
+                  </p>
+                  <p className="mt-2 text-sm text-ink-soft">
+                    Approve tributes from the Tributes screen and they will appear
+                    here ready to compile.
+                  </p>
+                </div>
+              ) : (
+                <ol className="list-scroll max-h-96 space-y-2 overflow-y-auto pr-1">
+                  {approved.map((t) => {
+                    const isSelected = selectedIds.has(t.id);
+                    const position = orderedSelected.findIndex((x) => x.id === t.id);
+                    return (
+                      <li
+                        key={t.id}
+                        className={`rounded-lg border px-3.5 py-2.5 transition ${
+                          isSelected
+                            ? "border-accent bg-accent-mist"
+                            : "border-line bg-panel opacity-75 hover:opacity-100"
+                        }`}
+                      >
+                        <div className="flex items-start gap-3">
+                          <input
+                            type="checkbox"
+                            checked={isSelected}
+                            onChange={() => toggleSelected(t.id)}
+                            aria-label={`Include ${t.tribute_title}`}
+                            className="mt-1 h-4 w-4 shrink-0 accent-[#5f7a57]"
+                          />
+                          <div className="min-w-0 flex-1">
+                            <p className="text-sm font-medium text-ink-strong">
+                              {t.tribute_title}
+                            </p>
+                            <p className="mt-0.5 truncate text-xs text-ink-soft">
+                              {t.full_name}
+                              {t.relationship && ` · ${t.relationship}`}
+                            </p>
                           </div>
-                        )}
-                      </div>
-                    </li>
-                  );
-                })}
-              </ol>
-            )}
+                          {isSelected && (
+                            <div className="flex shrink-0 items-center gap-0.5">
+                              <span className="mr-1 text-xs font-semibold tabular-nums text-accent">
+                                {position + 1}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => void move(t.id, "up")}
+                                disabled={position === 0}
+                                aria-label="Move earlier"
+                                className="rounded p-1 text-ink-soft transition hover:bg-panel hover:text-accent disabled:opacity-30"
+                              >
+                                <ChevronUp size={14} aria-hidden />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => void move(t.id, "down")}
+                                disabled={position === orderedSelected.length - 1}
+                                aria-label="Move later"
+                                className="rounded p-1 text-ink-soft transition hover:bg-panel hover:text-accent disabled:opacity-30"
+                              >
+                                <ChevronDown size={14} aria-hidden />
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ol>
+              )}
+            </div>
           </section>
 
-          <section className="card p-6 sm:p-7">
-            <h2 className="font-display text-xl text-burgundy-deep">
-              2. Document settings
-            </h2>
-
-            <div className="mt-5 grid gap-4 sm:grid-cols-2">
-              <SelectField
-                id="paperSize"
-                label="Paper size"
-                value={options.paperSize}
-                onChange={(v) => patchOptions({ paperSize: v as "A4" | "Letter" })}
-                options={[
-                  { value: "A4", label: "A4 (210 × 297 mm)" },
-                  { value: "Letter", label: "US Letter (8.5 × 11 in)" },
-                ]}
-              />
-              <NumberField
-                id="bodyFontSize"
-                label="Font size (pt)"
-                value={options.bodyFontSize}
-                min={8}
-                max={18}
-                step={0.5}
-                onChange={(v) => patchOptions({ bodyFontSize: v })}
-              />
-              <SelectField
-                id="lineSpacing"
-                label="Line spacing"
-                value={String(options.lineSpacing)}
-                onChange={(v) => patchOptions({ lineSpacing: Number(v) })}
-                options={[
-                  { value: "1", label: "Single (1.0)" },
-                  { value: "1.15", label: "Comfortable (1.15)" },
-                  { value: "1.5", label: "Wide (1.5)" },
-                  { value: "2", label: "Double (2.0)" },
-                ]}
-              />
-              <SelectField
-                id="pageBreak"
-                label="Page breaks"
-                value={options.pageBreakBetweenTributes ? "yes" : "no"}
-                onChange={(v) =>
-                  patchOptions({ pageBreakBetweenTributes: v === "yes" })
-                }
-                options={[
-                  { value: "no", label: "Flow continuously" },
-                  { value: "yes", label: "New page per tribute" },
-                ]}
-              />
+          <section className="panel">
+            <div className="panel-head">
+              <h2 className="panel-title">
+                <span className="panel-step">2</span>
+                Document settings
+              </h2>
             </div>
 
-            <p className="mt-5 text-sm font-medium text-ink">Margins (mm)</p>
-            <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <NumberField
-                id="marginTop"
-                label="Top"
-                value={options.marginTop}
-                min={5}
-                max={60}
-                onChange={(v) => patchOptions({ marginTop: v })}
-              />
-              <NumberField
-                id="marginBottom"
-                label="Bottom"
-                value={options.marginBottom}
-                min={5}
-                max={60}
-                onChange={(v) => patchOptions({ marginBottom: v })}
-              />
-              <NumberField
-                id="marginLeft"
-                label="Left"
-                value={options.marginLeft}
-                min={5}
-                max={60}
-                onChange={(v) => patchOptions({ marginLeft: v })}
-              />
-              <NumberField
-                id="marginRight"
-                label="Right"
-                value={options.marginRight}
-                min={5}
-                max={60}
-                onChange={(v) => patchOptions({ marginRight: v })}
-              />
-            </div>
+            <div className="panel-body space-y-5">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <SelectInput
+                  id="paperSize"
+                  label="Paper size"
+                  value={options.paperSize}
+                  onChange={(v) => patchOptions({ paperSize: v as "A4" | "Letter" })}
+                  options={[
+                    { value: "A4", label: "A4 (210 × 297 mm)" },
+                    { value: "Letter", label: "US Letter (8.5 × 11 in)" },
+                  ]}
+                />
+                <NumberInput
+                  id="bodyFontSize"
+                  label="Font size (pt)"
+                  value={options.bodyFontSize}
+                  min={8}
+                  max={18}
+                  step={0.5}
+                  onChange={(v) => patchOptions({ bodyFontSize: v })}
+                />
+                <SelectInput
+                  id="lineSpacing"
+                  label="Line spacing"
+                  value={String(options.lineSpacing)}
+                  onChange={(v) => patchOptions({ lineSpacing: Number(v) })}
+                  options={[
+                    { value: "1", label: "Single (1.0)" },
+                    { value: "1.15", label: "Comfortable (1.15)" },
+                    { value: "1.5", label: "Wide (1.5)" },
+                    { value: "2", label: "Double (2.0)" },
+                  ]}
+                />
+                <SelectInput
+                  id="pageBreak"
+                  label="Page breaks"
+                  value={options.pageBreakBetweenTributes ? "yes" : "no"}
+                  onChange={(v) =>
+                    patchOptions({ pageBreakBetweenTributes: v === "yes" })
+                  }
+                  options={[
+                    { value: "no", label: "Flow continuously" },
+                    { value: "yes", label: "New page per tribute" },
+                  ]}
+                />
+              </div>
 
-            <div className="mt-5 space-y-2">
-              <ToggleField
-                id="includePortrait"
-                label="Include the family-approved portrait on the cover"
-                checked={options.includePortrait}
-                onChange={(v) => patchOptions({ includePortrait: v })}
-              />
-              <ToggleField
-                id="includeContributorPhotos"
-                label="Include each contributor's photo with their tribute"
-                checked={options.includeContributorPhotos}
-                onChange={(v) => patchOptions({ includeContributorPhotos: v })}
-              />
-              <ToggleField
-                id="includeRelationship"
-                label="Show relationship and organisation under each name"
-                checked={options.includeRelationship}
-                onChange={(v) => patchOptions({ includeRelationship: v })}
-              />
-              <ToggleField
-                id="includeReferenceNumbers"
-                label="Show internal reference numbers (usually leave off)"
-                checked={options.includeReferenceNumbers}
-                onChange={(v) => patchOptions({ includeReferenceNumbers: v })}
-              />
-            </div>
+              <div>
+                <p className="admin-label">Margins (mm)</p>
+                <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                  <NumberInput
+                    id="marginTop"
+                    label="Top"
+                    value={options.marginTop}
+                    min={5}
+                    max={60}
+                    onChange={(v) => patchOptions({ marginTop: v })}
+                  />
+                  <NumberInput
+                    id="marginBottom"
+                    label="Bottom"
+                    value={options.marginBottom}
+                    min={5}
+                    max={60}
+                    onChange={(v) => patchOptions({ marginBottom: v })}
+                  />
+                  <NumberInput
+                    id="marginLeft"
+                    label="Left"
+                    value={options.marginLeft}
+                    min={5}
+                    max={60}
+                    onChange={(v) => patchOptions({ marginLeft: v })}
+                  />
+                  <NumberInput
+                    id="marginRight"
+                    label="Right"
+                    value={options.marginRight}
+                    min={5}
+                    max={60}
+                    onChange={(v) => patchOptions({ marginRight: v })}
+                  />
+                </div>
+              </div>
 
-            <div className="mt-5">
-              <label htmlFor="coverSubject" className="text-sm font-medium text-ink">
-                Name on cover and section headings
-              </label>
-              <input
-                id="coverSubject"
-                type="text"
-                value={coverSubject}
-                onChange={(e) => setCoverSubject(e.target.value)}
-                className="field-input mt-2"
-              />
-            </div>
+              <div className="space-y-2">
+                <ToggleInput
+                  id="includePortrait"
+                  label="Include the family-approved portrait on the cover"
+                  checked={options.includePortrait}
+                  onChange={(v) => patchOptions({ includePortrait: v })}
+                />
+                <ToggleInput
+                  id="includeContributorPhotos"
+                  label="Include each contributor's photo with their tribute"
+                  checked={options.includeContributorPhotos}
+                  onChange={(v) => patchOptions({ includeContributorPhotos: v })}
+                />
+                <ToggleInput
+                  id="includeRelationship"
+                  label="Show relationship and organisation under each name"
+                  checked={options.includeRelationship}
+                  onChange={(v) => patchOptions({ includeRelationship: v })}
+                />
+                <ToggleInput
+                  id="includeReferenceNumbers"
+                  label="Show internal reference numbers (usually leave off)"
+                  checked={options.includeReferenceNumbers}
+                  onChange={(v) => patchOptions({ includeReferenceNumbers: v })}
+                />
+              </div>
 
-            <button
-              type="button"
-              onClick={() => setOptions(DEFAULT_EXPORT_OPTIONS)}
-              className="btn btn-ghost mt-4 px-2 py-1 text-xs"
-            >
-              Reset settings to default
-            </button>
+              <div>
+                <label htmlFor="coverSubject" className="admin-label">
+                  Name on cover and section headings
+                </label>
+                <input
+                  id="coverSubject"
+                  type="text"
+                  value={coverSubject}
+                  onChange={(e) => setCoverSubject(e.target.value)}
+                  className="admin-input"
+                />
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setOptions(DEFAULT_EXPORT_OPTIONS)}
+                className="admin-btn admin-btn-ghost admin-btn-sm"
+              >
+                Reset settings to default
+              </button>
+            </div>
           </section>
         </div>
 
         {/* Right column: preview + download */}
-        <div className="space-y-6">
-          <section className="card p-6 sm:p-7">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="font-display text-xl text-burgundy-deep">
-                3. Preview
+        <div className="space-y-5">
+          <section className="panel">
+            <div className="panel-head">
+              <h2 className="panel-title">
+                <span className="panel-step">3</span>
+                Preview
               </h2>
-              <span className="text-xs text-ink-faint">
+              <span className="text-xs tabular-nums text-ink-faint">
                 Approx. {estimatedPages} page{estimatedPages === 1 ? "" : "s"} ·{" "}
                 {options.paperSize}
               </span>
             </div>
 
-            <div className="mt-4 overflow-hidden rounded-lg border border-cream-deep bg-[#fffdf8] shadow-inner">
-              <div
-                className="mx-auto bg-white"
-                style={{
-                  maxWidth: `${options.paperSize === "A4" ? 210 : 215.9}mm`,
-                  padding: `${options.marginTop}mm ${options.marginRight}mm ${options.marginBottom}mm ${options.marginLeft}mm`,
-                  fontFamily: "'Times New Roman', Times, serif",
-                  fontSize: `${options.bodyFontSize}pt`,
-                  lineHeight: options.lineSpacing,
-                  color: "#2b2420",
-                }}
-              >
+            <div className="panel-body">
+              <div className="overflow-hidden rounded-lg border border-line bg-canvas shadow-inner">
+                <div
+                  className="mx-auto bg-white"
+                  style={{
+                    maxWidth: `${options.paperSize === "A4" ? 210 : 215.9}mm`,
+                    padding: `${options.marginTop}mm ${options.marginRight}mm ${options.marginBottom}mm ${options.marginLeft}mm`,
+                    fontFamily: "'Times New Roman', Times, serif",
+                    fontSize: `${options.bodyFontSize}pt`,
+                    lineHeight: options.lineSpacing,
+                    color: "#2b2420",
+                  }}
+                >
                 {previewBlocks.map((block, index) => {
                   if (block.kind === "spacer") {
                     return (
@@ -630,81 +649,88 @@ export default function AdminProgrammePage() {
               This is an approximate on-screen preview. The Word and PDF files
               carry the exact typography, page numbers and portrait.
             </p>
+            </div>
           </section>
 
-          <section className="card p-6 sm:p-7">
-            <h2 className="font-display text-xl text-burgundy-deep">
-              4. Download
-            </h2>
-
-            <p className="mt-2 text-sm text-ink-soft">
-              {orderedSelected.length === 0
-                ? "Select at least one tribute to generate the document."
-                : `${orderedSelected.length} tribute${orderedSelected.length === 1 ? "" : "s"} will be compiled, in the order shown in the preview.`}
-            </p>
-
-            <div className="mt-5 grid gap-3 sm:grid-cols-3">
-              <button
-                type="button"
-                onClick={() => void runExport("docx")}
-                disabled={exporting !== null || orderedSelected.length === 0}
-                className="btn btn-primary flex-col gap-1 py-4"
-              >
-                {exporting === "docx" ? (
-                  <Loader2 size={18} className="animate-spin" aria-hidden />
-                ) : (
-                  <FileType2 size={18} aria-hidden />
-                )}
-                Word (.docx)
-              </button>
-              <button
-                type="button"
-                onClick={() => void runExport("pdf")}
-                disabled={exporting !== null || orderedSelected.length === 0}
-                className="btn btn-gold flex-col gap-1 py-4"
-              >
-                {exporting === "pdf" ? (
-                  <Loader2 size={18} className="animate-spin" aria-hidden />
-                ) : (
-                  <FileText size={18} aria-hidden />
-                )}
-                PDF
-              </button>
-              <button
-                type="button"
-                onClick={() => void runExport("txt")}
-                disabled={exporting !== null || orderedSelected.length === 0}
-                className="btn btn-outline flex-col gap-1 py-4"
-              >
-                {exporting === "txt" ? (
-                  <Loader2 size={18} className="animate-spin" aria-hidden />
-                ) : (
-                  <ScrollText size={18} aria-hidden />
-                )}
-                Plain text
-              </button>
+          <section className="panel">
+            <div className="panel-head">
+              <h2 className="panel-title">
+                <span className="panel-step">4</span>
+                Download
+              </h2>
             </div>
 
-            {exportError && (
-              <div className="mt-4 flex items-start gap-3 rounded-lg border border-danger/25 bg-danger-soft px-4 py-3 text-sm text-danger">
-                <AlertCircle size={15} className="mt-0.5 shrink-0" aria-hidden />
-                <p className="break-words">{exportError}</p>
-              </div>
-            )}
-
-            {lastExport && !exportError && (
-              <p className="mt-4 flex items-center gap-2 rounded-lg border border-[#2f5d34]/25 bg-[#e6efe6] px-4 py-3 text-sm text-[#2f5d34]">
-                <Download size={15} aria-hidden />
-                Downloaded {lastExport} just now. This has been recorded in the
-                export history.
+            <div className="panel-body space-y-4">
+              <p className="text-sm text-ink-soft">
+                {orderedSelected.length === 0
+                  ? "Select at least one tribute to generate the document."
+                  : `${orderedSelected.length} tribute${orderedSelected.length === 1 ? "" : "s"} will be compiled, in the order shown in the preview.`}
               </p>
-            )}
 
-            <p className="mt-4 text-xs leading-relaxed text-ink-faint">
-              Private telephone numbers and email addresses are never included
-              in the exported document. The Word file opens fully editable so
-              the programme publisher can make final adjustments.
-            </p>
+              <div className="grid gap-3 sm:grid-cols-3">
+                <button
+                  type="button"
+                  onClick={() => void runExport("docx")}
+                  disabled={exporting !== null || orderedSelected.length === 0}
+                  className="admin-btn admin-btn-primary flex-col gap-1.5 py-4"
+                >
+                  {exporting === "docx" ? (
+                    <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                  ) : (
+                    <FileType2 size={18} aria-hidden />
+                  )}
+                  Word (.docx)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void runExport("pdf")}
+                  disabled={exporting !== null || orderedSelected.length === 0}
+                  className="admin-btn admin-btn-primary flex-col gap-1.5 py-4"
+                >
+                  {exporting === "pdf" ? (
+                    <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                  ) : (
+                    <FileText size={18} aria-hidden />
+                  )}
+                  PDF
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void runExport("txt")}
+                  disabled={exporting !== null || orderedSelected.length === 0}
+                  className="admin-btn admin-btn-outline flex-col gap-1.5 py-4"
+                >
+                  {exporting === "txt" ? (
+                    <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-ink-strong border-t-transparent" />
+                  ) : (
+                    <ScrollText size={18} aria-hidden />
+                  )}
+                  Plain text
+                </button>
+              </div>
+
+              {exportError && (
+                <AlertBox tone="error">
+                  <p className="break-words">{exportError}</p>
+                </AlertBox>
+              )}
+
+              {lastExport && !exportError && (
+                <AlertBox tone="ok">
+                  <p className="flex items-center gap-2">
+                    <Download size={15} aria-hidden />
+                    Downloaded {lastExport} just now. This has been recorded in
+                    the export history.
+                  </p>
+                </AlertBox>
+              )}
+
+              <p className="text-xs leading-relaxed text-ink-faint">
+                Private telephone numbers and email addresses are never included
+                in the exported document. The Word file opens fully editable so
+                the programme publisher can make final adjustments.
+              </p>
+            </div>
           </section>
         </div>
       </div>
@@ -712,84 +738,3 @@ export default function AdminProgrammePage() {
   );
 }
 
-function SelectField(props: {
-  id: string;
-  label: string;
-  value: string;
-  onChange: (v: string) => void;
-  options: { value: string; label: string }[];
-}) {
-  return (
-    <div>
-      <label htmlFor={props.id} className="text-sm font-medium text-ink">
-        {props.label}
-      </label>
-      <select
-        id={props.id}
-        value={props.value}
-        onChange={(e) => props.onChange(e.target.value)}
-        className="field-input mt-2"
-      >
-        {props.options.map((o) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
-          </option>
-        ))}
-      </select>
-    </div>
-  );
-}
-
-function NumberField(props: {
-  id: string;
-  label: string;
-  value: number;
-  onChange: (v: number) => void;
-  min?: number;
-  max?: number;
-  step?: number;
-}) {
-  return (
-    <div>
-      <label htmlFor={props.id} className="text-sm font-medium text-ink">
-        {props.label}
-      </label>
-      <input
-        id={props.id}
-        type="number"
-        value={props.value}
-        min={props.min}
-        max={props.max}
-        step={props.step}
-        onChange={(e) => {
-          const parsed = Number(e.target.value);
-          if (!Number.isNaN(parsed)) props.onChange(parsed);
-        }}
-        className="field-input mt-2"
-      />
-    </div>
-  );
-}
-
-function ToggleField(props: {
-  id: string;
-  label: string;
-  checked: boolean;
-  onChange: (v: boolean) => void;
-}) {
-  return (
-    <label
-      htmlFor={props.id}
-      className="flex cursor-pointer items-start gap-3 text-sm text-ink-soft"
-    >
-      <input
-        id={props.id}
-        type="checkbox"
-        checked={props.checked}
-        onChange={(e) => props.onChange(e.target.checked)}
-        className="mt-0.5 h-4 w-4 shrink-0 accent-[#748a6d]"
-      />
-      <span>{props.label}</span>
-    </label>
-  );
-}
