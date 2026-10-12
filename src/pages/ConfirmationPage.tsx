@@ -24,7 +24,7 @@ export default function ConfirmationPage() {
           </span>
 
           <p className="eyebrow mt-7">Thank you</p>
-          <h1 className="mt-3 font-display text-3xl tracking-tight text-ink sm:text-4xl">
+          <h1 className="mt-3 font-display text-[1.85rem] tracking-[-0.025em] text-ink sm:text-[2.25rem]">
             Your tribute has been received
           </h1>
 
@@ -36,7 +36,7 @@ export default function ConfirmationPage() {
 
           <div className="mx-auto mt-8 max-w-sm rounded-xl border border-sage/30 bg-sage-mist/50 px-6 py-5">
             <p className="eyebrow text-[0.6rem]">Your reference number</p>
-            <p className="mt-2 font-display text-3xl tracking-wide text-sage-deep">
+            <p className="mt-2 font-display text-[1.7rem] font-semibold tracking-[-0.01em] tabular-nums text-sage-deep">
               {state.referenceNo}
             </p>
           </div>

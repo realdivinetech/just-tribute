@@ -172,7 +172,7 @@ export default function SubmitTributePage() {
         </Link>
 
         <p className="eyebrow mt-10">Submit a tribute</p>
-        <h1 className="mt-4 font-display text-[2.5rem] leading-[1.05] tracking-tight text-ink sm:text-5xl">
+        <h1 className="mt-4 font-display text-[2.1rem] leading-[1.1] tracking-[-0.03em] text-ink sm:text-[2.8rem]">
           Leave a few words for Mama
         </h1>
         <p className="mt-6 max-w-2xl text-[1.05rem] leading-[1.75] text-ink-soft">
@@ -183,7 +183,7 @@ export default function SubmitTributePage() {
 
         <form onSubmit={handleSubmit} noValidate className="mt-10 space-y-8">
           <fieldset className="card p-7 sm:p-8" disabled={submitting}>
-            <legend className="px-2 font-display text-xl text-burgundy-deep">
+            <legend className="px-2 font-display text-[1.05rem] font-semibold tracking-[-0.02em] text-ink-strong">
               About you
             </legend>
             <div className="mt-4 grid gap-5 sm:grid-cols-2">
@@ -218,7 +218,7 @@ export default function SubmitTributePage() {
           </fieldset>
 
           <fieldset className="card p-7 sm:p-8" disabled={submitting}>
-            <legend className="px-2 font-display text-xl text-burgundy-deep">
+            <legend className="px-2 font-display text-[1.05rem] font-semibold tracking-[-0.02em] text-ink-strong">
               Your tribute
             </legend>
             <div className="mt-4 space-y-5">
@@ -336,7 +336,7 @@ export default function SubmitTributePage() {
           </fieldset>
 
           <fieldset className="card p-7 sm:p-8" disabled={submitting}>
-            <legend className="px-2 font-display text-xl text-burgundy-deep">
+            <legend className="px-2 font-display text-[1.05rem] font-semibold tracking-[-0.02em] text-ink-strong">
               Consent
             </legend>
             <label className="mt-4 flex cursor-pointer gap-3 text-sm leading-relaxed text-ink-soft">

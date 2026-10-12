@@ -13,14 +13,14 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
             >
               A
             </span>
-            <span className="leading-tight">
-              <span className="block font-display text-[1.15rem] font-semibold tracking-tight text-ink">
-                In Loving Memory
+              <span className="leading-tight">
+                <span className="block font-display text-[1.05rem] font-semibold tracking-[-0.02em] text-ink">
+                  In Loving Memory
+                </span>
+                <span className="eyebrow block text-[0.58rem] text-sage">
+                  Mama Aderonke Lydia Abike Ojo
+                </span>
               </span>
-              <span className="eyebrow block text-[0.58rem] text-sage">
-                Mama Aderonke Lydia Abike Ojo
-              </span>
-            </span>
           </Link>
 
           <nav className="flex items-center gap-1 text-sm">
@@ -50,7 +50,7 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
         <div className="shell py-14 text-center">
           <div className="mx-auto max-w-xl">
             <div className="rule mx-auto mb-6 max-w-28" />
-            <p className="font-display text-2xl tracking-tight text-ink">
+            <p className="font-display text-[1.4rem] font-semibold tracking-[-0.02em] text-ink">
               Mama Aderonke Lydia Abike Ojo
             </p>
             <p className="mt-1.5 text-sm text-ink-soft">

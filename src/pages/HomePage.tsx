@@ -58,7 +58,7 @@ export default function HomePage() {
         <div className="shell relative grid items-center gap-12 py-20 md:grid-cols-[1.15fr_auto] md:gap-16 md:py-28">
           <div className="max-w-2xl animate-fade-up">
             <p className="eyebrow">In loving memory</p>
-            <h1 className="mt-5 font-display text-[2.75rem] leading-[1.03] tracking-tight text-ink sm:text-6xl md:text-[4.25rem]">
+            <h1 className="mt-5 font-display text-[2.4rem] leading-[1.08] tracking-[-0.03em] text-ink sm:text-5xl md:text-[3.5rem]">
               Mama Aderonke
               <br />
               <span className="text-sage-deep">Lydia Abike Ojo</span>
@@ -69,13 +69,13 @@ export default function HomePage() {
             <dl className="mt-10 flex flex-wrap gap-x-14 gap-y-6">
               <div>
                 <dt className="eyebrow text-[0.58rem]">Date of passing</dt>
-                <dd className="mt-1.5 font-display text-[1.7rem] leading-none text-ink">
+                <dd className="mt-1.5 font-display text-[1.3rem] font-semibold leading-none tracking-[-0.02em] text-ink">
                   5 October 2026
                 </dd>
               </div>
               <div>
                 <dt className="eyebrow text-[0.58rem]">Burial ceremony</dt>
-                <dd className="mt-1.5 font-display text-[1.7rem] leading-none text-ink">
+                <dd className="mt-1.5 font-display text-[1.3rem] font-semibold leading-none tracking-[-0.02em] text-ink">
                   17 – 18 December 2026
                 </dd>
               </div>
@@ -123,7 +123,7 @@ export default function HomePage() {
       <section className="shell py-20 md:py-24">
         <div className="mx-auto max-w-2xl text-center">
           <p className="eyebrow">About this page</p>
-          <h2 className="mt-4 font-display text-4xl tracking-tight text-ink sm:text-[2.75rem]">
+          <h2 className="mt-4 font-display text-[2rem] tracking-[-0.025em] text-ink sm:text-[2.4rem]">
             A quiet place to leave a word
           </h2>
           <p className="mt-6 text-[1.05rem] leading-[1.75] text-ink-soft">
@@ -141,8 +141,10 @@ export default function HomePage() {
                 <step.icon size={22} strokeWidth={1.6} aria-hidden />
               </span>
               <div className="mt-5 flex items-baseline gap-2.5">
-                <span className="font-display text-sm text-sage">0{i + 1}</span>
-                <h3 className="font-display text-[1.4rem] tracking-tight text-ink">
+                <span className="font-display text-sm font-semibold tabular-nums text-sage">
+                  0{i + 1}
+                </span>
+                <h3 className="font-display text-[1.15rem] font-semibold tracking-[-0.02em] text-ink">
                   {step.title}
                 </h3>
               </div>
@@ -158,7 +160,7 @@ export default function HomePage() {
           <div className="grid gap-0 md:grid-cols-[1.2fr_1fr]">
             <div className="p-9 md:p-12">
               <p className="eyebrow">A gentle guide</p>
-              <h3 className="mt-3 font-display text-[1.9rem] tracking-tight text-ink">
+              <h3 className="mt-3 font-display text-[1.5rem] font-semibold tracking-[-0.02em] text-ink">
                 What to write
               </h3>
               <p className="mt-4 text-sm leading-relaxed text-ink-soft">
@@ -179,7 +181,7 @@ export default function HomePage() {
               </ul>
             </div>
             <div className="flex flex-col justify-center gap-5 border-t border-line bg-sage-mist/50 p-9 md:border-l md:border-t-0 md:p-12">
-              <p className="font-display text-[1.6rem] leading-tight tracking-tight text-ink">
+              <p className="font-display text-[1.3rem] font-semibold leading-tight tracking-[-0.02em] text-ink">
                 Ready to begin?
               </p>
               <p className="text-sm leading-relaxed text-ink-soft">
