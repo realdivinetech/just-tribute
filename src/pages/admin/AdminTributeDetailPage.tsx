@@ -21,7 +21,7 @@ import type { Tribute, TributeStatus } from "../../lib/types";
 const STATUS_STYLES: Record<TributeStatus, string> = {
   pending: "bg-gold/15 text-gold-deep",
   approved: "bg-[#e6efe6] text-[#2f5d34]",
-  rejected: "bg-burgundy/10 text-burgundy",
+  rejected: "bg-danger-soft text-danger",
   archived: "bg-cream-deep text-ink-soft",
 };
 
@@ -196,7 +196,7 @@ export default function AdminTributeDetailPage() {
   if (loadError || !tribute) {
     return (
       <div>
-        <div className="flex items-start gap-3 rounded-lg border border-burgundy/25 bg-burgundy/5 px-5 py-4 text-sm text-burgundy">
+        <div className="flex items-start gap-3 rounded-lg border border-danger/25 bg-danger-soft px-5 py-4 text-sm text-danger">
           <AlertCircle size={16} className="mt-0.5 shrink-0" aria-hidden />
           <p>{loadError ?? "This tribute could not be found."}</p>
         </div>
@@ -445,7 +445,7 @@ export default function AdminTributeDetailPage() {
                 checked={included}
                 onChange={() => void handleToggleIncluded()}
                 disabled={saving || tribute.status !== "approved"}
-                className="mt-0.5 h-4 w-4 accent-[#6d1f2a]"
+                className="mt-0.5 h-4 w-4 accent-[#748a6d]"
               />
               <span>
                 <span className="font-medium text-ink">Include in programme</span>
@@ -504,7 +504,7 @@ export default function AdminTributeDetailPage() {
           </section>
 
           {actionError && (
-            <div className="flex items-start gap-3 rounded-lg border border-burgundy/25 bg-burgundy/5 px-4 py-3 text-sm text-burgundy">
+            <div className="flex items-start gap-3 rounded-lg border border-danger/25 bg-danger-soft px-4 py-3 text-sm text-danger">
               <AlertCircle size={15} className="mt-0.5 shrink-0" aria-hidden />
               <p className="break-words">{actionError}</p>
             </div>

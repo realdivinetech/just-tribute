@@ -65,7 +65,7 @@ function LoginForm() {
           </p>
 
           {!isSupabaseConfigured && (
-            <p className="mt-5 rounded-lg border border-burgundy/25 bg-burgundy/5 px-4 py-3 text-sm text-burgundy">
+            <p className="mt-5 rounded-lg border border-danger/25 bg-danger-soft px-4 py-3 text-sm text-danger">
               Supabase is not configured. Add your keys to <code>.env</code>{" "}
               first.
             </p>
@@ -103,7 +103,7 @@ function LoginForm() {
             </div>
 
             {error && (
-              <p role="alert" className="text-sm text-burgundy">
+              <p role="alert" className="text-sm text-danger">
                 {error}
               </p>
             )}

@@ -19,12 +19,12 @@ export default function ConfirmationPage() {
     <SiteLayout>
       <div className="shell max-w-2xl py-16 md:py-24">
         <div className="card p-8 text-center sm:p-12">
-          <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-cream text-burgundy">
+          <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-sage-mist text-sage-deep">
             <CheckCircle2 size={30} strokeWidth={1.6} aria-hidden />
           </span>
 
           <p className="eyebrow mt-7">Thank you</p>
-          <h1 className="mt-3 font-display text-3xl text-burgundy-deep sm:text-4xl">
+          <h1 className="mt-3 font-display text-3xl tracking-tight text-ink sm:text-4xl">
             Your tribute has been received
           </h1>
 
@@ -34,9 +34,9 @@ export default function ConfirmationPage() {
             </p>
           )}
 
-          <div className="mx-auto mt-8 max-w-sm rounded-lg border border-gold/40 bg-cream/60 px-6 py-5">
+          <div className="mx-auto mt-8 max-w-sm rounded-xl border border-sage/30 bg-sage-mist/50 px-6 py-5">
             <p className="eyebrow text-[0.6rem]">Your reference number</p>
-            <p className="mt-2 font-display text-3xl tracking-wide text-burgundy-deep">
+            <p className="mt-2 font-display text-3xl tracking-wide text-sage-deep">
               {state.referenceNo}
             </p>
           </div>

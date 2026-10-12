@@ -183,7 +183,7 @@ export default function AdminSettingsPage() {
 
   if (loadError) {
     return (
-      <div className="flex items-start gap-3 rounded-lg border border-burgundy/25 bg-burgundy/5 px-5 py-4 text-sm text-burgundy">
+      <div className="flex items-start gap-3 rounded-lg border border-danger/25 bg-danger-soft px-5 py-4 text-sm text-danger">
         <AlertCircle size={16} className="mt-0.5 shrink-0" aria-hidden />
         <p className="break-words">{loadError}</p>
       </div>
@@ -331,7 +331,7 @@ export default function AdminSettingsPage() {
           />
 
           {photoError && (
-            <p className="mt-2 text-sm text-burgundy">{photoError}</p>
+            <p className="mt-2 text-sm text-danger">{photoError}</p>
           )}
         </div>
 
@@ -341,7 +341,7 @@ export default function AdminSettingsPage() {
           </p>
         )}
         {error && (
-          <p className="rounded-lg border border-burgundy/25 bg-burgundy/5 px-4 py-3 text-sm text-burgundy">
+          <p className="rounded-lg border border-danger/25 bg-danger-soft px-4 py-3 text-sm text-danger">
             {error}
           </p>
         )}

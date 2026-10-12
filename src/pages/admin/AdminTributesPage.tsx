@@ -17,7 +17,7 @@ const STATUS_TABS: { value: TributeStatus | "all" | "in-programme"; label: strin
 const STATUS_STYLES: Record<TributeStatus, string> = {
   pending: "bg-gold/15 text-gold-deep",
   approved: "bg-[#e6efe6] text-[#2f5d34]",
-  rejected: "bg-burgundy/10 text-burgundy",
+  rejected: "bg-danger-soft text-danger",
   archived: "bg-cream-deep text-ink-soft",
 };
 
@@ -153,7 +153,7 @@ export default function AdminTributesPage() {
       )}
 
       {error && !loading && (
-        <div className="mt-8 flex items-start gap-3 rounded-lg border border-burgundy/25 bg-burgundy/5 px-5 py-4 text-sm text-burgundy">
+        <div className="mt-8 flex items-start gap-3 rounded-lg border border-danger/25 bg-danger-soft px-5 py-4 text-sm text-danger">
           <AlertCircle size={16} className="mt-0.5 shrink-0" aria-hidden />
           <div>
             <p className="font-medium">Could not load tributes</p>
@@ -200,7 +200,7 @@ export default function AdminTributesPage() {
                         {t.status}
                       </span>
                       {t.included_in_programme && (
-                        <span className="badge bg-cream-deep text-burgundy">
+                        <span className="badge bg-sage-mist text-sage-deep">
                           In programme
                         </span>
                       )}

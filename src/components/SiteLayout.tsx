@@ -3,21 +3,21 @@ import type { ReactNode } from "react";
 
 export default function SiteLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-screen flex-col bg-ivory">
-      <header className="border-b border-cream-deep bg-cream/70 backdrop-blur">
-        <div className="shell flex flex-wrap items-center justify-between gap-3 py-4">
+    <div className="flex min-h-screen flex-col bg-paper">
+      <header className="sticky top-0 z-40 border-b border-line bg-paper/85 backdrop-blur">
+        <div className="shell flex flex-wrap items-center justify-between gap-3 py-3.5">
           <Link to="/" className="group flex items-center gap-3">
             <span
               aria-hidden
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-gold/50 bg-ivory font-display text-lg font-semibold text-burgundy transition group-hover:border-gold"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-sage/40 bg-sage-mist font-display text-base font-semibold text-sage-deep transition group-hover:border-sage"
             >
               A
             </span>
             <span className="leading-tight">
-              <span className="block font-display text-lg font-semibold text-burgundy-deep">
+              <span className="block font-display text-[1.15rem] font-semibold tracking-tight text-ink">
                 In Loving Memory
               </span>
-              <span className="eyebrow block text-[0.6rem]">
+              <span className="eyebrow block text-[0.58rem] text-sage">
                 Mama Aderonke Lydia Abike Ojo
               </span>
             </span>
@@ -28,16 +28,16 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
               to="/"
               end
               className={({ isActive }) =>
-                `rounded-md px-3 py-2 font-medium transition ${
+                `rounded-lg px-3.5 py-2 font-medium transition ${
                   isActive
-                    ? "bg-ivory text-burgundy"
-                    : "text-ink-soft hover:bg-ivory hover:text-burgundy"
+                    ? "bg-sage-mist text-sage-deep"
+                    : "text-ink-soft hover:bg-sage-mist hover:text-sage-deep"
                 }`
               }
             >
               Home
             </NavLink>
-            <Link to="/submit" className="btn btn-primary ml-2">
+            <Link to="/submit" className="btn btn-primary ml-2 py-2">
               Submit a Tribute
             </Link>
           </nav>
@@ -46,21 +46,21 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
 
       <main className="flex-1">{children}</main>
 
-      <footer className="mt-16 border-t border-cream-deep bg-cream/50">
-        <div className="shell py-10 text-center">
+      <footer className="border-t border-line bg-paper-soft">
+        <div className="shell py-14 text-center">
           <div className="mx-auto max-w-xl">
-            <div className="rule-gold mx-auto mb-5 max-w-32" />
-            <p className="font-display text-xl text-burgundy-deep">
+            <div className="rule mx-auto mb-6 max-w-28" />
+            <p className="font-display text-2xl tracking-tight text-ink">
               Mama Aderonke Lydia Abike Ojo
             </p>
-            <p className="mt-1 text-sm text-ink-soft">
+            <p className="mt-1.5 text-sm text-ink-soft">
               5 October 2026 &nbsp;·&nbsp; Burial ceremony 17–18 December 2026
             </p>
-            <p className="mt-4 text-xs leading-relaxed text-ink-faint">
+            <p className="mx-auto mt-6 max-w-md text-xs leading-relaxed text-ink-faint">
               This website is a private family tool for collecting tributes for
-              the burial programme. Submissions are reviewed by the family before
-              use. Please do not share the link outside family, friends, church
-              and community members.
+              the burial programme. Submissions are reviewed by the family
+              before use. Please do not share the link outside family,
+              friends, church and community members.
             </p>
           </div>
         </div>

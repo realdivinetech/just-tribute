@@ -6,7 +6,7 @@ export default function NotFoundPage() {
     <SiteLayout>
       <div className="shell max-w-xl py-24 text-center">
         <p className="eyebrow">404</p>
-        <h1 className="mt-3 font-display text-4xl text-burgundy-deep">
+        <h1 className="mt-3 font-display text-4xl tracking-tight text-ink">
           This page could not be found
         </h1>
         <p className="mt-4 text-ink-soft">

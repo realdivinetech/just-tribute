@@ -1,20 +1,41 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ivory: #fbf8f1;
-  --color-cream: #f4ecdd;
-  --color-cream-deep: #ece0c9;
-  --color-gold: #b08d4f;
-  --color-gold-soft: #d9c48f;
-  --color-gold-deep: #8a6a30;
-  --color-burgundy: #6d1f2a;
-  --color-burgundy-deep: #4b121b;
-  --color-burgundy-soft: #8a3a45;
-  --color-ink: #2b2420;
-  --color-ink-soft: #5b5049;
-  --color-ink-faint: #8b8079;
+  /* ------------------------------------------------------------------ */
+  /* Soft & serene palette — ivory + sage, warm neutrals, minimal gold   */
+  /* ------------------------------------------------------------------ */
+  --color-paper: #fbfaf6;
+  --color-paper-soft: #f3f2ea;
+  --color-surface: #ffffff;
 
-  --font-display: "Cormorant Garamond", "Times New Roman", Georgia, serif;
+  --color-sage: #748a6d;
+  --color-sage-deep: #556b4e;
+  --color-sage-mid: #8fa288;
+  --color-sage-soft: #d4dfd0;
+  --color-sage-mist: #e9efe6;
+
+  --color-ink: #2b2f28;
+  --color-ink-soft: #565b51;
+  --color-ink-faint: #898e81;
+
+  --color-line: #e3e6db;
+  --color-gold: #b9a679;
+  --color-gold-deep: #9c8857;
+  --color-gold-soft: #ddd2b4;
+
+  --color-danger: #b0554c;
+  --color-danger-soft: #f6e9e7;
+
+  /* Legacy aliases — keep existing class references working while the
+     palette shifts to sage. New code should prefer the tokens above. */
+  --color-ivory: #fbfaf6; /* paper */
+  --color-cream: #f3f2ea; /* paper-soft */
+  --color-cream-deep: #e3e6db; /* line (borders) */
+  --color-burgundy: #748a6d; /* sage (CTA / accent) */
+  --color-burgundy-deep: #2b2f28; /* ink (headings) */
+  --color-burgundy-soft: #8fa288; /* sage-mid */
+
+  --font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
   --font-body: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
 }
 
@@ -30,7 +51,7 @@
 
   body {
     margin: 0;
-    background-color: var(--color-ivory);
+    background-color: var(--color-paper);
     color: var(--color-ink);
     font-family: var(--font-body);
     -webkit-font-smoothing: antialiased;
@@ -42,14 +63,15 @@
   h3,
   h4 {
     font-family: var(--font-display);
-    color: var(--color-burgundy-deep);
+    color: var(--color-ink);
     font-weight: 600;
-    line-height: 1.15;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
   }
 
   ::selection {
-    background-color: var(--color-gold-soft);
-    color: var(--color-burgundy-deep);
+    background-color: var(--color-sage-soft);
+    color: var(--color-sage-deep);
   }
 
   input,
@@ -60,7 +82,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-gold);
+    outline: 2px solid var(--color-sage);
     outline-offset: 2px;
   }
 }
@@ -68,46 +90,58 @@
 @layer components {
   .shell {
     width: 100%;
-    max-width: 68rem;
+    max-width: 66rem;
     margin-inline: auto;
-    padding-inline: 1.25rem;
+    padding-inline: 1.5rem;
   }
 
   .card {
-    background-color: #fffdf8;
-    border: 1px solid var(--color-cream-deep);
-    border-radius: 0.75rem;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: 1rem;
     box-shadow:
-      0 1px 2px rgb(43 36 32 / 0.04),
-      0 12px 28px -18px rgb(75 18 27 / 0.25);
+      0 1px 2px rgb(43 47 40 / 0.03),
+      0 16px 40px -28px rgb(43 47 40 / 0.18);
   }
 
   .eyebrow {
     font-family: var(--font-body);
     font-size: 0.7rem;
     font-weight: 600;
-    letter-spacing: 0.28em;
+    letter-spacing: 0.26em;
     text-transform: uppercase;
-    color: var(--color-gold-deep);
+    color: var(--color-sage);
   }
 
+  .rule {
+    height: 1px;
+    border: 0;
+    background: linear-gradient(
+      to right,
+      transparent,
+      var(--color-sage-mid),
+      transparent
+    );
+  }
+
+  /* Back-compat alias */
   .rule-gold {
     height: 1px;
     border: 0;
     background: linear-gradient(
       to right,
       transparent,
-      var(--color-gold-soft),
+      var(--color-sage-mid),
       transparent
     );
   }
 
   .field-input {
     width: 100%;
-    border-radius: 0.5rem;
-    border: 1px solid var(--color-cream-deep);
-    background-color: #fffdf8;
-    padding: 0.625rem 0.875rem;
+    border-radius: 0.6rem;
+    border: 1px solid var(--color-line);
+    background-color: var(--color-surface);
+    padding: 0.7rem 0.95rem;
     font-size: 0.95rem;
     color: var(--color-ink);
     transition:
@@ -120,17 +154,17 @@
   }
 
   .field-input:hover {
-    border-color: var(--color-gold-soft);
+    border-color: var(--color-sage-mid);
   }
 
   .field-input:focus {
     outline: none;
-    border-color: var(--color-gold);
-    box-shadow: 0 0 0 3px rgb(176 141 79 / 0.16);
+    border-color: var(--color-sage);
+    box-shadow: 0 0 0 3px rgb(116 138 109 / 0.14);
   }
 
   .field-input[aria-invalid="true"] {
-    border-color: var(--color-burgundy-soft);
+    border-color: #b4635a;
   }
 
   .btn {
@@ -138,8 +172,8 @@
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    border-radius: 0.5rem;
-    padding: 0.625rem 1.25rem;
+    border-radius: 0.6rem;
+    padding: 0.7rem 1.4rem;
     font-size: 0.9rem;
     font-weight: 600;
     letter-spacing: 0.01em;
@@ -157,37 +191,37 @@
   }
 
   .btn-primary {
-    background-color: var(--color-burgundy);
-    color: var(--color-ivory);
-    border: 1px solid var(--color-burgundy);
+    background-color: var(--color-sage);
+    color: var(--color-paper);
+    border: 1px solid var(--color-sage);
   }
 
   .btn-primary:hover:not(:disabled) {
-    background-color: var(--color-burgundy-deep);
-    border-color: var(--color-burgundy-deep);
+    background-color: var(--color-sage-deep);
+    border-color: var(--color-sage-deep);
   }
 
   .btn-gold {
-    background-color: var(--color-gold);
-    color: #fffdf8;
-    border: 1px solid var(--color-gold);
+    background-color: var(--color-sage-deep);
+    color: var(--color-paper);
+    border: 1px solid var(--color-sage-deep);
   }
 
   .btn-gold:hover:not(:disabled) {
-    background-color: var(--color-gold-deep);
-    border-color: var(--color-gold-deep);
+    background-color: var(--color-ink);
+    border-color: var(--color-ink);
   }
 
   .btn-outline {
     background-color: transparent;
-    color: var(--color-burgundy);
-    border: 1px solid var(--color-cream-deep);
+    color: var(--color-sage-deep);
+    border: 1px solid var(--color-line);
   }
 
   .btn-outline:hover:not(:disabled) {
-    border-color: var(--color-gold);
-    color: var(--color-gold-deep);
-    background-color: #fffdf8;
+    border-color: var(--color-sage);
+    color: var(--color-sage-deep);
+    background-color: var(--color-surface);
   }
 
   .btn-ghost {
@@ -197,8 +231,8 @@
   }
 
   .btn-ghost:hover:not(:disabled) {
-    color: var(--color-burgundy);
-    background-color: var(--color-cream);
+    color: var(--color-sage-deep);
+    background-color: var(--color-sage-mist);
   }
 
   .badge {
@@ -216,8 +250,8 @@
 }
 
 .prose-tribute p {
-  margin: 0 0 0.85rem;
-  line-height: 1.7;
+  margin: 0 0 0.9rem;
+  line-height: 1.75;
 }
 
 .prose-tribute p:last-child {
@@ -227,7 +261,7 @@
 @keyframes fade-up {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
@@ -236,5 +270,5 @@
 }
 
 .animate-fade-up {
-  animation: fade-up 0.5s ease-out both;
+  animation: fade-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
 }

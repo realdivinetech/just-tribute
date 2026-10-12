@@ -22,6 +22,12 @@ const STEPS = [
   },
 ];
 
+const WRITING_PROMPTS = [
+  "How you knew Mama, and for how long.",
+  "A quality you remember — her laughter, her faith, her cooking, her counsel.",
+  "A word of comfort for the family she leaves behind.",
+];
+
 export default function HomePage() {
   const { config, portraitUrl, error } = useProgrammeConfig();
   const announcement =
@@ -40,50 +46,47 @@ export default function HomePage() {
       )}
 
       {error && (
-        <div className="border-b border-burgundy/20 bg-burgundy/5">
-          <div className="shell py-3 text-center text-sm text-burgundy">
+        <div className="border-b border-line bg-sage-mist">
+          <div className="shell py-3 text-center text-sm text-ink-soft">
             Could not load the family announcement. Showing the default text.
           </div>
         </div>
       )}
 
-      <section className="relative overflow-hidden border-b border-cream-deep">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(217,196,143,0.35),transparent_60%)]"
-        />
-        <div className="shell relative grid items-center gap-10 py-16 md:grid-cols-[1fr_auto] md:py-24">
+      {/* Hero */}
+      <section className="relative overflow-hidden border-b border-line bg-gradient-to-b from-paper to-sage-mist/60">
+        <div className="shell relative grid items-center gap-12 py-20 md:grid-cols-[1.15fr_auto] md:gap-16 md:py-28">
           <div className="max-w-2xl animate-fade-up">
             <p className="eyebrow">In loving memory</p>
-            <h1 className="mt-4 font-display text-4xl leading-[1.05] text-burgundy-deep sm:text-5xl md:text-6xl">
+            <h1 className="mt-5 font-display text-[2.75rem] leading-[1.03] tracking-tight text-ink sm:text-6xl md:text-[4.25rem]">
               Mama Aderonke
               <br />
-              Lydia Abike Ojo
+              <span className="text-sage-deep">Lydia Abike Ojo</span>
             </h1>
 
-            <div className="rule-gold mt-7 max-w-56" />
+            <div className="rule mt-8 max-w-52" />
 
-            <dl className="mt-8 flex flex-wrap gap-x-12 gap-y-5">
+            <dl className="mt-10 flex flex-wrap gap-x-14 gap-y-6">
               <div>
-                <dt className="eyebrow text-[0.6rem]">Date of passing</dt>
-                <dd className="mt-1 font-display text-2xl text-ink">
+                <dt className="eyebrow text-[0.58rem]">Date of passing</dt>
+                <dd className="mt-1.5 font-display text-[1.7rem] leading-none text-ink">
                   5 October 2026
                 </dd>
               </div>
               <div>
-                <dt className="eyebrow text-[0.6rem]">Burial ceremony</dt>
-                <dd className="mt-1 font-display text-2xl text-ink">
+                <dt className="eyebrow text-[0.58rem]">Burial ceremony</dt>
+                <dd className="mt-1.5 font-display text-[1.7rem] leading-none text-ink">
                   17 – 18 December 2026
                 </dd>
               </div>
             </dl>
 
-            <p className="mt-9 max-w-xl text-[1.02rem] leading-relaxed text-ink-soft">
+            <p className="mt-10 max-w-xl text-[1.05rem] leading-[1.75] text-ink-soft">
               {announcement}
             </p>
 
-            <div className="mt-9 flex flex-wrap items-center gap-4">
-              <Link to="/submit" className="btn btn-primary px-7 py-3 text-base">
+            <div className="mt-10 flex flex-wrap items-center gap-5">
+              <Link to="/submit" className="btn btn-primary px-8 py-3.5 text-base">
                 Submit a Tribute
               </Link>
               <span className="text-sm text-ink-faint">
@@ -94,35 +97,36 @@ export default function HomePage() {
 
           <div className="justify-self-center md:justify-self-end">
             {portraitUrl ? (
-              <figure className="w-64 overflow-hidden rounded-full border-4 border-gold/40 bg-cream shadow-[0_18px_50px_-24px_rgba(75,18,27,0.5)] sm:w-72">
+              <figure className="w-60 overflow-hidden rounded-full border border-sage/30 bg-surface p-1.5 shadow-[0_24px_60px_-30px_rgba(43,47,40,0.4)] sm:w-72">
                 <img
                   src={portraitUrl}
                   alt="Family-approved portrait of Mama Aderonke Lydia Abike Ojo"
-                  className="aspect-[4/5] w-full object-cover"
+                  className="aspect-[4/5] w-full rounded-full object-cover"
                 />
               </figure>
             ) : (
               <div
                 aria-hidden
-                className="flex h-56 w-56 items-center justify-center rounded-full border-2 border-dashed border-gold/40 bg-cream/60 sm:h-64 sm:w-64"
+                className="flex h-52 w-52 items-center justify-center rounded-full border border-dashed border-sage/40 bg-surface/70 sm:h-64 sm:w-64"
               >
-                <span className="font-display text-7xl text-gold/60">A</span>
+                <span className="font-display text-7xl text-sage/50">A</span>
               </div>
             )}
-            <p className="mt-3 text-center text-xs text-ink-faint">
+            <p className="mt-4 text-center text-xs text-ink-faint">
               {portraitUrl ? "" : "Portrait to be added by the family"}
             </p>
           </div>
         </div>
       </section>
 
-      <section className="shell py-16 md:py-20">
+      {/* About */}
+      <section className="shell py-20 md:py-24">
         <div className="mx-auto max-w-2xl text-center">
           <p className="eyebrow">About this page</p>
-          <h2 className="mt-3 font-display text-3xl text-burgundy-deep sm:text-4xl">
+          <h2 className="mt-4 font-display text-4xl tracking-tight text-ink sm:text-[2.75rem]">
             A quiet place to leave a word
           </h2>
-          <p className="mt-5 leading-relaxed text-ink-soft">
+          <p className="mt-6 text-[1.05rem] leading-[1.75] text-ink-soft">
             Rather than gathering memories across many WhatsApp threads, the
             family has set up this page so that every tribute arrives in one
             place — private, organised, and ready to be typeset into the burial
@@ -130,57 +134,59 @@ export default function HomePage() {
           </p>
         </div>
 
-        <div className="mt-12 grid gap-6 md:grid-cols-3">
-          {STEPS.map((step) => (
-            <div key={step.title} className="card p-7">
-              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-cream text-burgundy">
-                <step.icon size={20} strokeWidth={1.6} aria-hidden />
+        <div className="mt-14 grid gap-6 md:grid-cols-3">
+          {STEPS.map((step, i) => (
+            <div key={step.title} className="card p-8">
+              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-sage-mist text-sage-deep">
+                <step.icon size={22} strokeWidth={1.6} aria-hidden />
               </span>
-              <h3 className="mt-5 font-display text-xl text-burgundy-deep">
-                {step.title}
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-ink-soft">
+              <div className="mt-5 flex items-baseline gap-2.5">
+                <span className="font-display text-sm text-sage">0{i + 1}</span>
+                <h3 className="font-display text-[1.4rem] tracking-tight text-ink">
+                  {step.title}
+                </h3>
+              </div>
+              <p className="mt-2.5 text-sm leading-relaxed text-ink-soft">
                 {step.body}
               </p>
             </div>
           ))}
         </div>
 
-        <div className="card mt-12 overflow-hidden">
+        {/* What to write */}
+        <div className="card mt-14 overflow-hidden">
           <div className="grid gap-0 md:grid-cols-[1.2fr_1fr]">
-            <div className="p-8 md:p-10">
-              <h3 className="font-display text-2xl text-burgundy-deep">
+            <div className="p-9 md:p-12">
+              <p className="eyebrow">A gentle guide</p>
+              <h3 className="mt-3 font-display text-[1.9rem] tracking-tight text-ink">
                 What to write
               </h3>
-              <p className="mt-3 text-sm leading-relaxed text-ink-soft">
+              <p className="mt-4 text-sm leading-relaxed text-ink-soft">
                 There is no right length. A few sincere sentences are as
                 welcome as a full page. Many families find it helpful to
                 mention:
               </p>
-              <ul className="mt-4 space-y-2 text-sm text-ink-soft">
-                <li className="flex gap-2">
-                  <span aria-hidden className="mt-2 h-1 w-1 shrink-0 rounded-full bg-gold" />
-                  How you knew Mama, and for how long.
-                </li>
-                <li className="flex gap-2">
-                  <span aria-hidden className="mt-2 h-1 w-1 shrink-0 rounded-full bg-gold" />
-                  A quality you remember — her laughter, her faith, her cooking, her counsel.
-                </li>
-                <li className="flex gap-2">
-                  <span aria-hidden className="mt-2 h-1 w-1 shrink-0 rounded-full bg-gold" />
-                  A word of comfort for the family she leaves behind.
-                </li>
+              <ul className="mt-6 space-y-3.5 text-[0.95rem] leading-relaxed text-ink-soft">
+                {WRITING_PROMPTS.map((prompt) => (
+                  <li key={prompt} className="flex gap-3">
+                    <span
+                      aria-hidden
+                      className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-sage"
+                    />
+                    {prompt}
+                  </li>
+                ))}
               </ul>
             </div>
-            <div className="flex flex-col justify-center gap-4 border-t border-cream-deep bg-cream/60 p-8 md:border-l md:border-t-0 md:p-10">
-              <p className="font-display text-xl text-burgundy-deep">
+            <div className="flex flex-col justify-center gap-5 border-t border-line bg-sage-mist/50 p-9 md:border-l md:border-t-0 md:p-12">
+              <p className="font-display text-[1.6rem] leading-tight tracking-tight text-ink">
                 Ready to begin?
               </p>
               <p className="text-sm leading-relaxed text-ink-soft">
-                You do not need an account. You will only need your name, how you
-                knew Mama, and your words.
+                You do not need an account. You will only need your name, how
+                you knew Mama, and your words.
               </p>
-              <Link to="/submit" className="btn btn-gold mt-2 self-start">
+              <Link to="/submit" className="btn btn-primary mt-2 self-start">
                 Submit a Tribute
               </Link>
             </div>

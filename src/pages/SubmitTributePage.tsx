@@ -163,19 +163,19 @@ export default function SubmitTributePage() {
 
   return (
     <SiteLayout>
-      <div className="shell max-w-3xl py-12 md:py-16">
+      <div className="shell max-w-3xl py-14 md:py-20">
         <Link
           to="/"
-          className="inline-flex items-center gap-1.5 text-sm text-ink-soft transition hover:text-burgundy"
+          className="inline-flex items-center gap-1.5 text-sm text-ink-soft transition hover:text-sage-deep"
         >
           <ArrowLeft size={15} aria-hidden /> Back to the memorial page
         </Link>
 
-        <p className="eyebrow mt-8">Submit a tribute</p>
-        <h1 className="mt-3 font-display text-4xl text-burgundy-deep sm:text-5xl">
+        <p className="eyebrow mt-10">Submit a tribute</p>
+        <h1 className="mt-4 font-display text-[2.5rem] leading-[1.05] tracking-tight text-ink sm:text-5xl">
           Leave a few words for Mama
         </h1>
-        <p className="mt-5 max-w-2xl leading-relaxed text-ink-soft">
+        <p className="mt-6 max-w-2xl text-[1.05rem] leading-[1.75] text-ink-soft">
           Your tribute will be read by a member of the family and, once
           approved, typeset into the burial programme booklet. Nothing is
           published publicly on this website.
@@ -243,7 +243,7 @@ export default function SubmitTributePage() {
                   <span
                     className={`text-xs ${
                       tributeText.length > LIMITS.tributeText.max
-                        ? "text-burgundy"
+                        ? "text-danger"
                         : "text-ink-faint"
                     }`}
                   >
@@ -272,7 +272,7 @@ export default function SubmitTributePage() {
                   new paragraph in the printed programme.
                 </p>
                 {errorMessageFor(errors, "tributeText") && (
-                  <p className="mt-1.5 text-xs text-burgundy">
+                  <p className="mt-1.5 text-xs text-danger">
                     {errorMessageFor(errors, "tributeText")}
                   </p>
                 )}
@@ -313,7 +313,7 @@ export default function SubmitTributePage() {
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="mt-3 inline-flex items-center gap-2 rounded-lg border border-dashed border-gold/50 bg-cream/40 px-4 py-3 text-sm text-ink-soft transition hover:border-gold hover:bg-cream"
+                    className="mt-3 inline-flex items-center gap-2 rounded-lg border border-dashed border-sage/50 bg-sage-mist/40 px-4 py-3 text-sm text-ink-soft transition hover:border-sage hover:bg-sage-mist"
                   >
                     <ImagePlus size={16} aria-hidden /> Choose a photograph
                   </button>
@@ -327,7 +327,7 @@ export default function SubmitTributePage() {
                   onChange={(e) => onFileChange(e.target.files?.[0] ?? null)}
                 />
                 {errorMessageFor(errors, "photo") && (
-                  <p className="mt-1.5 text-xs text-burgundy">
+                  <p className="mt-1.5 text-xs text-danger">
                     {errorMessageFor(errors, "photo")}
                   </p>
                 )}
@@ -350,7 +350,7 @@ export default function SubmitTributePage() {
                   );
                 }}
                 aria-invalid={errorMessageFor(errors, "consent") ? "true" : undefined}
-                className="mt-0.5 h-4 w-4 shrink-0 accent-[#6d1f2a]"
+                className="mt-0.5 h-4 w-4 shrink-0 accent-[#748a6d]"
               />
               <span>
                 I give the family permission to review this tribute, edit it for
@@ -360,7 +360,7 @@ export default function SubmitTributePage() {
               </span>
             </label>
             {errorMessageFor(errors, "consent") && (
-              <p className="mt-2 text-xs text-burgundy">
+              <p className="mt-2 text-xs text-danger">
                 {errorMessageFor(errors, "consent")}
               </p>
             )}
@@ -383,7 +383,7 @@ export default function SubmitTributePage() {
           {failure && (
             <div
               role="alert"
-              className="rounded-lg border border-burgundy/25 bg-burgundy/5 px-5 py-4 text-sm text-burgundy"
+              className="rounded-lg border border-danger/25 bg-danger-soft px-5 py-4 text-sm text-danger"
             >
               {failure}
             </div>
@@ -444,7 +444,7 @@ function Field(props: {
         aria-invalid={error ? "true" : undefined}
         className="field-input mt-2"
       />
-      {error && <p className="mt-1.5 text-xs text-burgundy">{error}</p>}
+      {error && <p className="mt-1.5 text-xs text-danger">{error}</p>}
     </div>
   );
 }

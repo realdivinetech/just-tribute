@@ -196,7 +196,7 @@ export default function AdminProgrammePage() {
 
   if (loadError) {
     return (
-      <div className="flex items-start gap-3 rounded-lg border border-burgundy/25 bg-burgundy/5 px-5 py-4 text-sm text-burgundy">
+      <div className="flex items-start gap-3 rounded-lg border border-danger/25 bg-danger-soft px-5 py-4 text-sm text-danger">
         <AlertCircle size={16} className="mt-0.5 shrink-0" aria-hidden />
         <p className="break-words">{loadError}</p>
       </div>
@@ -265,7 +265,7 @@ export default function AdminProgrammePage() {
                           checked={isSelected}
                           onChange={() => toggleSelected(t.id)}
                           aria-label={`Include ${t.tribute_title}`}
-                          className="mt-1 h-4 w-4 shrink-0 accent-[#6d1f2a]"
+                          className="mt-1 h-4 w-4 shrink-0 accent-[#748a6d]"
                         />
                         <div className="min-w-0 flex-1">
                           <p className="font-medium text-ink">{t.tribute_title}</p>
@@ -500,7 +500,7 @@ export default function AdminProgrammePage() {
                             textAlign: "center",
                             fontWeight: 700,
                             fontSize: "1.9em",
-                            borderBottom: "1px solid #b08d4f",
+                            borderBottom: "1px solid #d9c48f",
                             paddingBottom: "0.3em",
                           }}
                         >
@@ -665,7 +665,7 @@ export default function AdminProgrammePage() {
             </div>
 
             {exportError && (
-              <div className="mt-4 flex items-start gap-3 rounded-lg border border-burgundy/25 bg-burgundy/5 px-4 py-3 text-sm text-burgundy">
+              <div className="mt-4 flex items-start gap-3 rounded-lg border border-danger/25 bg-danger-soft px-4 py-3 text-sm text-danger">
                 <AlertCircle size={15} className="mt-0.5 shrink-0" aria-hidden />
                 <p className="break-words">{exportError}</p>
               </div>
@@ -766,7 +766,7 @@ function ToggleField(props: {
         type="checkbox"
         checked={props.checked}
         onChange={(e) => props.onChange(e.target.checked)}
-        className="mt-0.5 h-4 w-4 shrink-0 accent-[#6d1f2a]"
+        className="mt-0.5 h-4 w-4 shrink-0 accent-[#748a6d]"
       />
       <span>{props.label}</span>
     </label>
