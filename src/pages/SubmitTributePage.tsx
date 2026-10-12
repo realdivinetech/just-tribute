@@ -10,7 +10,7 @@ import {
   isSupabaseConfigured,
 } from "../lib/supabase";
 import { LIMITS, friendlySubmitError, validateSubmission } from "../lib/validation";
-import { normaliseName } from "../lib/format";
+import { normaliseName, safeImageFileName } from "../lib/format";
 import type { FieldError } from "../lib/types";
 
 const MIN_FILL_SECONDS = 3;
@@ -52,7 +52,7 @@ export default function SubmitTributePage() {
   async function uploadPhoto(): Promise<string | null> {
     if (!file) return null;
     const ext = file.name.split(".").pop()?.toLowerCase() ?? "jpg";
-    const path = `pending/${crypto.randomUUID()}.${ext}`;
+    const path = `pending/${safeImageFileName(file.name, ext)}`;
     const { error } = await getSupabase()
       .storage.from(STORAGE_BUCKETS.tributePhotos)
       .upload(path, file, { contentType: file.type, upsert: false });

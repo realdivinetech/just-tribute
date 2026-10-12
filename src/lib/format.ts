@@ -71,6 +71,34 @@ export function byProgrammeOrder<T extends { programme_order: number | null }>(
 ): number {
   const ao = a.programme_order ?? Number.MAX_SAFE_INTEGER;
   const bo = b.programme_order ?? Number.MAX_SAFE_INTEGER;
-  if (ao !== bo) return ao - bo;
-  return 0;
+  if (ao === bo) return 0;
+  return ao - bo;
+}
+
+/**
+ * Build a safe, readable storage filename from an uploaded image's original
+ * name, e.g. "Mama with her child (2026).JPG" -> "mama-with-her-child-2026-3f8a2b1c.jpg".
+ *
+ * Keeps the descriptive part of the name, strips anything unsafe (path
+ * separators, punctuation, accents, control characters), and appends a short
+ * unique suffix so two people who both upload "photo.jpg" never collide.
+ */
+export function safeImageFileName(
+  originalName: string,
+  extension: string,
+): string {
+  const ext = extension.replace(/^\./, "").toLowerCase() || "jpg";
+
+  const base = originalName
+    .replace(/\.[^.]+$/, "") // drop any existing extension
+    .normalize("NFKD") // decompose accents so they strip cleanly
+    .replace(/[\u0300-\u036f]/g, "") // remove combining marks
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-") // non-alphanumerics -> single hyphen
+    .replace(/^-+|-+$/g, "") // trim leading/trailing hyphens
+    .slice(0, 60)
+    .replace(/-+$/g, ""); // no trailing hyphen after slicing
+
+  const suffix = (crypto.randomUUID?.() ?? `${Date.now()}`).slice(0, 8);
+  return `${base || "image"}-${suffix}.${ext}`;
 }

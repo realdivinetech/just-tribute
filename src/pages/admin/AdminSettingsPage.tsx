@@ -13,6 +13,7 @@ import {
   getSupabase,
 } from "../../lib/supabase";
 import { publicPortraitUrl } from "../../lib/useProgrammeConfig";
+import { safeImageFileName } from "../../lib/format";
 import type { ProgrammeConfig } from "../../lib/types";
 
 /** The memorial-assets bucket allows larger files than tribute photos. */
@@ -102,7 +103,7 @@ export default function AdminSettingsPage() {
         }
 
         const ext = file.name.split(".").pop()?.toLowerCase() ?? "jpg";
-        const path = `portrait-${Date.now()}.${ext}`;
+        const path = safeImageFileName(file.name, ext);
         const { error: uploadError } = await getSupabase()
           .storage.from(STORAGE_BUCKETS.memorialAssets)
           .upload(path, file, { contentType: file.type, upsert: true });
