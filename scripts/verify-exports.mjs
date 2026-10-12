@@ -5,6 +5,7 @@ import { build } from "esbuild";
 import { pathToFileURL } from "node:url";
 import path from "node:path";
 import fs from "node:fs";
+import { installBrowserStubs, JPEG_DATA_URL } from "./browser-stubs.mjs";
 
 await build({
   entryPoints: ["src/export/txt.ts", "src/export/pdf.ts"],
@@ -18,6 +19,11 @@ await build({
   external: ["html2canvas", "canvg", "fast-png", "stackblur-canvas", "raf", "performance-now"],
   logLevel: "silent",
 });
+
+// The contributor-photo path fetches + decodes images, which needs a browser.
+// Stubs are installed after the bundle is built but before it is imported, so
+// the shipped code runs unchanged in Node.
+installBrowserStubs();
 
 const { buildProgrammeText } = await import(
   pathToFileURL(path.resolve("dist/bundle/txt.mjs")).href
@@ -119,6 +125,58 @@ pdfChecks["page break per tribute adds pages"] =
 const letterDoc = await buildProgrammePdf(source, { ...options, paperSize: "Letter" });
 const letterW = letterDoc.internal.pageSize.getWidth();
 pdfChecks["Letter width is 215.9mm"] = Math.abs(letterW - 215.9) < 0.5;
+
+// ---- Contributor photos (PDF) --------------------------------------------
+// A tribute carrying a photoUrl should embed a real image in the PDF.
+const photoSource = {
+  ...source,
+  tributes: source.tributes.map((t, i) => ({
+    ...t,
+    photoPath: i === 0 ? "pending/test.jpg" : null,
+    photoUrl: i === 0 ? JPEG_DATA_URL : null,
+  })),
+};
+
+const photoDocPdf = await buildProgrammePdf(photoSource, {
+  ...options,
+  includeContributorPhotos: true,
+});
+const photoPdfBytes = Buffer.from(photoDocPdf.output("arraybuffer"));
+// jsPDF embeds each raster image as a /Subtype /Image XObject.
+const imageObjectCount = (photoPdfBytes.toString("latin1").match(/\/Subtype\s*\/Image/g) || [])
+  .length;
+pdfChecks["contributor photo embedded in PDF"] = imageObjectCount === 1;
+pdfChecks["PDF with photo still valid"] = photoPdfBytes.slice(0, 5).toString() === "%PDF-";
+// A photo takes vertical space, so the PDF must be at least as tall in content.
+pdfChecks["PDF with photo not smaller than without"] = photoPdfBytes.length > output.length;
+
+// Switching the option off omits the image entirely.
+const noPhotoPdf = await buildProgrammePdf(photoSource, {
+  ...options,
+  includeContributorPhotos: false,
+});
+const noPhotoBytes = Buffer.from(noPhotoPdf.output("arraybuffer"));
+const noPhotoImageCount = (noPhotoBytes.toString("latin1").match(/\/Subtype\s*\/Image/g) || [])
+  .length;
+pdfChecks["contributor photo omitted when option off"] = noPhotoImageCount === 0;
+
+// A photo that fails to load must not break the export.
+const brokenPdfSource = {
+  ...source,
+  tributes: source.tributes.map((t, i) => ({
+    ...t,
+    photoPath: i === 0 ? "pending/gone.jpg" : null,
+    photoUrl: i === 0 ? "http://127.0.0.1:9/unreachable.jpg" : null,
+  })),
+};
+const brokenPdfDoc = await buildProgrammePdf(brokenPdfSource, {
+  ...options,
+  includeContributorPhotos: true,
+});
+const brokenPdfBytes = Buffer.from(brokenPdfDoc.output("arraybuffer"));
+pdfChecks["broken photo still yields valid PDF"] =
+  brokenPdfBytes.slice(0, 5).toString() === "%PDF-" &&
+  brokenPdfBytes.toString("latin1").includes("A Mother to Us All");
 
 // ---- Report ---------------------------------------------------------------
 let failed = 0;

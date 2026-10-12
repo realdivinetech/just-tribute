@@ -1,4 +1,4 @@
-import { getSupabase } from "../lib/supabase";
+import { getSupabase, STORAGE_BUCKETS } from "../lib/supabase";
 import { downloadBlob, downloadText } from "../lib/download";
 import type { Tribute } from "../lib/types";
 import {
@@ -13,6 +13,9 @@ import { buildProgrammeDocx } from "./docx";
 import { buildProgrammePdf } from "./pdf";
 import { buildProgrammeText } from "./txt";
 
+/** How long a signed photo URL stays valid while a document is generated. */
+const SIGNED_URL_SECONDS = 60 * 10;
+
 export function toProgrammeEntries(tributes: Tribute[]): ProgrammeTributeEntry[] {
   return [...tributes].sort(byProgrammeOrder).map((t) => ({
     referenceNo: t.reference_no,
@@ -21,7 +24,35 @@ export function toProgrammeEntries(tributes: Tribute[]): ProgrammeTributeEntry[]
     relationship: t.relationship,
     organisation: t.organisation,
     tributeText: t.tribute_text,
+    photoPath: t.photo_path,
+    photoUrl: null,
   }));
+}
+
+/**
+ * Contributor photos live in a private bucket, so each one needs a short-lived
+ * signed URL before the exporters can fetch it. A photo that fails to resolve
+ * is left null and simply omitted from the document — it never blocks export.
+ */
+async function resolvePhotoUrls(
+  entries: ProgrammeTributeEntry[],
+): Promise<ProgrammeTributeEntry[]> {
+  const supabase = getSupabase();
+  return Promise.all(
+    entries.map(async (entry) => {
+      if (!entry.photoPath) return entry;
+      const { data } = await supabase.storage
+        .from(STORAGE_BUCKETS.tributePhotos)
+        .createSignedUrl(entry.photoPath, SIGNED_URL_SECONDS);
+      return { ...entry, photoUrl: data?.signedUrl ?? null };
+    }),
+  );
+}
+
+async function resolveSourcePhotos(
+  source: ProgrammeSource,
+): Promise<ProgrammeSource> {
+  return { ...source, tributes: await resolvePhotoUrls(source.tributes) };
 }
 
 export async function logExport(
@@ -47,7 +78,10 @@ export async function downloadDocx(
   source: ProgrammeSource,
   options: ProgrammeExportOptions,
 ): Promise<void> {
-  const blob = await buildProgrammeDocx(source, options);
+  const resolved = options.includeContributorPhotos
+    ? await resolveSourcePhotos(source)
+    : source;
+  const blob = await buildProgrammeDocx(resolved, options);
   downloadBlob(blob, programmeFileName("docx"));
 }
 
@@ -55,7 +89,10 @@ export async function downloadPdf(
   source: ProgrammeSource,
   options: ProgrammeExportOptions,
 ): Promise<void> {
-  const doc = await buildProgrammePdf(source, options);
+  const resolved = options.includeContributorPhotos
+    ? await resolveSourcePhotos(source)
+    : source;
+  const doc = await buildProgrammePdf(resolved, options);
   doc.save(programmeFileName("pdf"));
 }
 

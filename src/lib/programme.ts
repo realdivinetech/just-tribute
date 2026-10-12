@@ -12,6 +12,8 @@ export interface ProgrammeExportOptions {
   lineSpacing: number;
   pageBreakBetweenTributes: boolean;
   includePortrait: boolean;
+  /** Embed the contributor's own uploaded photo beside their tribute. */
+  includeContributorPhotos: boolean;
   includeRelationship: boolean;
   includeReferenceNumbers: boolean;
 }
@@ -23,6 +25,10 @@ export interface ProgrammeTributeEntry {
   relationship: string | null;
   organisation: string | null;
   tributeText: string;
+  /** Storage path in the private tribute-photos bucket (pending/…). */
+  photoPath?: string | null;
+  /** Resolved signed URL, filled in just before export. */
+  photoUrl?: string | null;
   portraitUrl?: string | null;
 }
 
@@ -44,6 +50,7 @@ export const DEFAULT_EXPORT_OPTIONS: ProgrammeExportOptions = {
   lineSpacing: 1.5,
   pageBreakBetweenTributes: false,
   includePortrait: true,
+  includeContributorPhotos: true,
   includeRelationship: true,
   includeReferenceNumbers: false,
 };

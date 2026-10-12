@@ -5,6 +5,7 @@ import { pathToFileURL } from "node:url";
 import path from "node:path";
 import fs from "node:fs";
 import JSZip from "jszip";
+import { installBrowserStubs, JPEG_DATA_URL, bitmapSize } from "./browser-stubs.mjs";
 
 await build({
   entryPoints: ["src/export/docx.ts"],
@@ -16,6 +17,11 @@ await build({
   external: ["html2canvas", "canvg", "fast-png", "stackblur-canvas", "raf", "performance-now"],
   logLevel: "silent",
 });
+
+// The contributor-photo path fetches + decodes images, which needs a browser.
+// Stubs are installed after the bundle is built but before it is imported, so
+// the shipped code runs unchanged in Node.
+installBrowserStubs();
 
 const { buildProgrammeDocx } = await import(
   pathToFileURL(path.resolve("dist/bundle/docx.mjs")).href
@@ -126,6 +132,80 @@ const letterBlob = await buildProgrammeDocx(source, { ...options, paperSize: "Le
 const letterZip = await JSZip.loadAsync(Buffer.from(await letterBlob.arrayBuffer()));
 const letterDoc = await letterZip.file("word/document.xml").async("string");
 checks["Letter width 12240 twips"] = /w:w="12240"/.test(letterDoc);
+
+// ---- Contributor photos ---------------------------------------------------
+// A tribute carrying a photoUrl should embed a real image in the package.
+const photoSource = {
+  ...source,
+  tributes: source.tributes.map((t, i) => ({
+    ...t,
+    photoPath: i === 0 ? "pending/test.jpg" : null,
+    photoUrl: i === 0 ? JPEG_DATA_URL : null,
+  })),
+};
+
+const photoBlob = await buildProgrammeDocx(photoSource, {
+  ...options,
+  includeContributorPhotos: true,
+});
+const photoZip = await JSZip.loadAsync(Buffer.from(await photoBlob.arrayBuffer()));
+// zip.files also lists directory entries (trailing slash), so filter to files.
+const mediaNames = Object.keys(photoZip.files).filter(
+  (n) => n.startsWith("word/media/") && !photoZip.files[n].dir,
+);
+checks["contributor photo embedded as media file"] = mediaNames.length === 1;
+checks["embedded media is a real jpeg part"] =
+  mediaNames.length === 1 && /jpe?g$/.test(mediaNames[0]);
+
+// The photo is scaled to fit, not rendered at full size.
+const photoDocXml = await photoZip.file("word/document.xml").async("string");
+const extentMatch = photoDocXml.match(/<wp:extent cx="(\d+)" cy="(\d+)"\s*\/>/);
+if (extentMatch) {
+  // 96 dpi -> EMU is px * 9525. 400x500 source fit into 150x190 => 150x187.5px.
+  const cx = Number(extentMatch[1]);
+  const cy = Number(extentMatch[2]);
+  const pxW = Math.round(cx / 9525);
+  const pxH = Math.round(cy / 9525);
+  checks["photo scaled to fit (not full 400px)"] = pxW <= 150 && pxH <= 190;
+  checks["photo keeps aspect ratio"] =
+    Math.abs(pxW / pxH - bitmapSize.width / bitmapSize.height) < 0.05;
+} else {
+  checks["photo scaled to fit (not full 400px)"] = false;
+  checks["photo keeps aspect ratio"] = false;
+}
+
+// Switching the option off omits the image entirely.
+const noPhotoBlob = await buildProgrammeDocx(photoSource, {
+  ...options,
+  includeContributorPhotos: false,
+});
+const noPhotoZip = await JSZip.loadAsync(Buffer.from(await noPhotoBlob.arrayBuffer()));
+const noPhotoMedia = Object.keys(noPhotoZip.files).filter(
+  (n) => n.startsWith("word/media/") && !noPhotoZip.files[n].dir,
+);
+checks["contributor photo omitted when option off"] = noPhotoMedia.length === 0;
+
+// A photo that fails to load must not break the export.
+const brokenSource = {
+  ...source,
+  tributes: source.tributes.map((t, i) => ({
+    ...t,
+    photoPath: i === 0 ? "pending/gone.jpg" : null,
+    photoUrl: i === 0 ? "http://127.0.0.1:9/unreachable.jpg" : null,
+  })),
+};
+const brokenBlob = await buildProgrammeDocx(brokenSource, {
+  ...options,
+  includeContributorPhotos: true,
+});
+const brokenBuffer = Buffer.from(await brokenBlob.arrayBuffer());
+const brokenZip = await JSZip.loadAsync(brokenBuffer);
+const brokenDoc = await brokenZip.file("word/document.xml").async("string");
+checks["broken photo still yields valid docx"] =
+  brokenBuffer.slice(0, 2).toString() === "PK" &&
+  brokenDoc.includes("A Mother to Us All") &&
+  Object.keys(brokenZip.files).filter((n) => n.startsWith("word/media/") && !brokenZip.files[n].dir)
+    .length === 0;
 
 let failed = 0;
 for (const [label, ok] of Object.entries(checks)) {

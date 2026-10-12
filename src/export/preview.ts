@@ -2,7 +2,7 @@ import type { ProgrammeTributeEntry, ProgrammeExportOptions, ProgrammeSource } f
 import { toParagraphs } from "../lib/format";
 
 export interface PreviewBlock {
-  kind: "cover-heading" | "cover-subject" | "cover-subtitle" | "cover-meta" | "section-label" | "tribute-title" | "tribute-byline" | "tribute-body" | "tribute-ref" | "spacer";
+  kind: "cover-heading" | "cover-subject" | "cover-subtitle" | "cover-meta" | "section-label" | "tribute-title" | "tribute-byline" | "tribute-photo" | "tribute-body" | "tribute-ref" | "spacer";
   text?: string;
   /** Number of blank lines to insert before this block. */
   before?: number;
@@ -48,6 +48,10 @@ export function buildPreviewBlocks(
       before: index === 0 ? 0 : 6,
       after: 1,
     });
+
+    if (options.includeContributorPhotos && entry.photoPath) {
+      blocks.push({ kind: "tribute-photo", text: "⟨ contributor photo ⟩", after: 2 });
+    }
 
     const byline: string[] = [entry.fullName];
     const parts: string[] = [];

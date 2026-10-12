@@ -19,7 +19,7 @@ import type {
 } from "../lib/programme";
 import { PAPER_DIMENSIONS_MM } from "../lib/programme";
 import { toParagraphs } from "../lib/format";
-import { loadPortraitJpeg } from "./image";
+import { loadPortraitJpeg, type PortraitBytes } from "./image";
 
 const SERIF = "Georgia";
 
@@ -176,10 +176,26 @@ function attributionLine(entry: ProgrammeTributeEntry, options: ProgrammeExportO
   return parts;
 }
 
+/** Largest contributor photo footprint, in pixels (docx uses px at 96dpi). */
+const CONTRIBUTOR_MAX_W = 150;
+const CONTRIBUTOR_MAX_H = 190;
+
+function fitWithin(
+  width: number,
+  height: number,
+  maxW: number,
+  maxH: number,
+): { width: number; height: number } {
+  if (!width || !height) return { width: maxW, height: maxH };
+  const scale = Math.min(maxW / width, maxH / height, 1);
+  return { width: Math.round(width * scale), height: Math.round(height * scale) };
+}
+
 function tributeParagraphs(
   entry: ProgrammeTributeEntry,
   options: ProgrammeExportOptions,
   isFirst: boolean,
+  contributorPhoto?: PortraitBytes | null,
 ): Paragraph[] {
   const out: Paragraph[] = [];
 
@@ -193,11 +209,38 @@ function tributeParagraphs(
     );
   }
 
+  if (contributorPhoto) {
+    const fitted = fitWithin(
+      contributorPhoto.width,
+      contributorPhoto.height,
+      CONTRIBUTOR_MAX_W,
+      CONTRIBUTOR_MAX_H,
+    );
+    out.push(
+      new Paragraph({
+        alignment: AlignmentType.CENTER,
+        spacing: { before: isFirst ? 0 : 360, after: 200 },
+        keepNext: true,
+        children: [
+          new ImageRun({
+            type: contributorPhoto.ext,
+            data: contributorPhoto.data,
+            transformation: fitted,
+          }),
+        ],
+      }),
+    );
+  }
+
   out.push(
     new Paragraph({
       heading: HeadingLevel.HEADING_1,
       alignment: AlignmentType.CENTER,
-      spacing: { before: isFirst ? 0 : 360, after: 120 },
+      // The photo (when present) already carries the inter-tribute gap.
+      spacing: {
+        before: contributorPhoto || isFirst ? 0 : 360,
+        after: 120,
+      },
       keepNext: true,
       children: [
         new TextRun({
@@ -308,6 +351,23 @@ export async function buildProgrammeDocx(
     }
   }
 
+  // Contributor photos live in a private bucket; the caller has already
+  // resolved each entry.photoUrl to a signed URL. A photo that fails to load
+  // is simply omitted — it never blocks the rest of the document.
+  const contributorPhotos = new Map<string, PortraitBytes>();
+  if (options.includeContributorPhotos) {
+    const withPhotos = source.tributes.filter((e) => e.photoUrl);
+    const loaded = await Promise.all(
+      withPhotos.map(async (e) => ({
+        ref: e.referenceNo,
+        img: await loadPortraitJpeg(e.photoUrl as string),
+      })),
+    );
+    for (const { ref, img } of loaded) {
+      if (img) contributorPhotos.set(ref, img);
+    }
+  }
+
   const bodyChildren: Paragraph[] = [];
 
   bodyChildren.push(
@@ -347,7 +407,14 @@ export async function buildProgrammeDocx(
   );
 
   source.tributes.forEach((entry, index) => {
-    bodyChildren.push(...tributeParagraphs(entry, options, index === 0));
+    bodyChildren.push(
+      ...tributeParagraphs(
+        entry,
+        options,
+        index === 0,
+        contributorPhotos.get(entry.referenceNo) ?? null,
+      ),
+    );
   });
 
   const doc = new Document({

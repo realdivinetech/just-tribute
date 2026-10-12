@@ -402,6 +402,12 @@ export default function AdminProgrammePage() {
                 onChange={(v) => patchOptions({ includePortrait: v })}
               />
               <ToggleField
+                id="includeContributorPhotos"
+                label="Include each contributor's photo with their tribute"
+                checked={options.includeContributorPhotos}
+                onChange={(v) => patchOptions({ includeContributorPhotos: v })}
+              />
+              <ToggleField
                 id="includeRelationship"
                 label="Show relationship and organisation under each name"
                 checked={options.includeRelationship}
@@ -560,6 +566,21 @@ export default function AdminProgrammePage() {
                         >
                           {block.text}
                         </h4>
+                      );
+                    case "tribute-photo":
+                      return (
+                        <p
+                          key={index}
+                          style={{
+                            ...style,
+                            textAlign: "center",
+                            fontSize: "0.8em",
+                            color: "#8b8079",
+                            fontStyle: "italic",
+                          }}
+                        >
+                          {block.text}
+                        </p>
                       );
                     case "tribute-byline":
                       return (

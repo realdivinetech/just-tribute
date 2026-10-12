@@ -145,16 +145,41 @@ function writeSectionOpening(w: Writer, source: ProgrammeSource): void {
   w.y += 14;
 }
 
+/** Largest contributor photo footprint, in millimetres. */
+const CONTRIBUTOR_MAX_W_MM = 38;
+const CONTRIBUTOR_MAX_H_MM = 48;
+
 function writeTribute(
   w: Writer,
   entry: ProgrammeTributeEntry,
   options: ProgrammeExportOptions,
+  contributorPhoto: { data: string; format: "JPEG" | "PNG"; w: number; h: number } | null,
 ): void {
   const { doc } = w;
 
   if (options.pageBreakBetweenTributes) {
     doc.addPage();
     w.y = options.marginTop + 4;
+  }
+
+  if (contributorPhoto) {
+    const scale = Math.min(
+      1,
+      CONTRIBUTOR_MAX_W_MM / contributorPhoto.w,
+      CONTRIBUTOR_MAX_H_MM / contributorPhoto.h,
+    );
+    const drawW = contributorPhoto.w * scale;
+    const drawH = contributorPhoto.h * scale;
+    ensureRoom(w, drawH + 6);
+    doc.addImage(
+      contributorPhoto.data,
+      contributorPhoto.format,
+      w.pageW / 2 - drawW / 2,
+      w.y,
+      drawW,
+      drawH,
+    );
+    w.y += drawH + 6;
   }
 
   writeCentered(w, entry.tributeTitle, 14, "bold");
@@ -221,9 +246,30 @@ export async function buildProgrammePdf(
   w.y += 2;
   writeCoverFooter(w, source);
 
+  // Contributor photos: the caller has already resolved entry.photoUrl to a
+  // signed URL. Any that fail to load are skipped, never blocking the export.
+  const contributorPhotos = new Map<
+    string,
+    { data: string; format: "JPEG" | "PNG"; w: number; h: number }
+  >();
+  if (options.includeContributorPhotos) {
+    const withPhotos = source.tributes.filter((e) => e.photoUrl);
+    const loaded = await Promise.all(
+      withPhotos.map(async (e) => ({
+        ref: e.referenceNo,
+        img: await loadImageData(e.photoUrl as string),
+      })),
+    );
+    for (const { ref, img } of loaded) {
+      if (img) contributorPhotos.set(ref, img);
+    }
+  }
+
   if (source.tributes.length > 0) {
     writeSectionOpening(w, source);
-    source.tributes.forEach((entry) => writeTribute(w, entry, options));
+    source.tributes.forEach((entry) =>
+      writeTribute(w, entry, options, contributorPhotos.get(entry.referenceNo) ?? null),
+    );
   }
 
   stampPageNumbers(w);
