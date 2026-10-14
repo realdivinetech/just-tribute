@@ -24,8 +24,8 @@ const STEPS = [
 
 const WRITING_PROMPTS = [
   "How you knew Mama, and for how long.",
-  "A quality you remember — her laughter, her faith, her cooking, her counsel.",
-  "A word of comfort for the family she leaves behind.",
+  "Something you remember about her — her laugh, her faith, her cooking.",
+  "A few words of comfort for the family.",
 ];
 
 export default function HomePage() {
@@ -124,10 +124,9 @@ export default function HomePage() {
             A quiet place to leave a word
           </h2>
           <p className="mt-6 text-[1.05rem] leading-[1.75] text-ink-soft">
-            Rather than gathering memories across many WhatsApp threads, the
-            family has set up this page so that every tribute arrives in one
-            place — private, organised, and ready to be typeset into the burial
-            programme booklet.
+            Memories shared in chat threads easily get lost. This page keeps
+            every tribute in one place, ready for the family to review and
+            include in the burial programme.
           </p>
         </div>
 
@@ -161,9 +160,7 @@ export default function HomePage() {
                 What to write
               </h3>
               <p className="mt-4 text-sm leading-relaxed text-ink-soft">
-                There is no right length. A few sincere sentences are as
-                welcome as a full page. Many families find it helpful to
-                mention:
+                Write as much or as little as you like. It helps to mention:
               </p>
               <ul className="mt-6 space-y-3.5 text-[0.95rem] leading-relaxed text-ink-soft">
                 {WRITING_PROMPTS.map((prompt) => (
