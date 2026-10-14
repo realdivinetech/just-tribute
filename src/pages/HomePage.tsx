@@ -89,9 +89,6 @@ export default function HomePage() {
               <Link to="/submit" className="btn btn-primary px-8 py-3.5 text-base">
                 Submit a Tribute
               </Link>
-              <span className="text-sm text-ink-faint">
-                Takes about five minutes. No account required.
-              </span>
             </div>
           </div>
 

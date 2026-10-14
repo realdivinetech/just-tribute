@@ -7,13 +7,7 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
       <header className="sticky top-0 z-40 border-b border-line bg-paper/85 backdrop-blur">
         <div className="shell flex flex-wrap items-center justify-between gap-3 py-3.5">
           <Link to="/" className="group flex items-center gap-3">
-            <span
-              aria-hidden
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-sage/40 bg-sage-mist font-display text-base font-semibold text-sage-deep transition group-hover:border-sage"
-            >
-              A
-            </span>
-              <span className="leading-tight">
+            <span className="leading-tight">
                 <span className="block font-display text-[1.05rem] font-semibold tracking-[-0.02em] text-ink">
                   In Loving Memory
                 </span>
