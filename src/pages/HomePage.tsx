@@ -23,9 +23,9 @@ const STEPS = [
 ];
 
 const WRITING_PROMPTS = [
-  "How you knew Mama, and for how long.",
-  "Something you remember about her — her laugh, her faith, her cooking.",
-  "A few words of comfort for the family.",
+  "How did you know Mama?",
+  "What do you remember most about her?",
+  "What would you like to say to the family?",
 ];
 
 export default function HomePage() {
