@@ -40,7 +40,7 @@ export default function AdminLayout() {
                 Family administration
               </p>
               <p className="truncate text-[0.6875rem] text-side-text">
-                Mama Aderonke Lydia Abike Ojo
+                Mama Lydia Aderonke Abike Ojo
               </p>
             </div>
           </div>

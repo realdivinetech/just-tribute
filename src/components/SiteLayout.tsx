@@ -12,7 +12,7 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
                   In Loving Memory
                 </span>
                 <span className="eyebrow block text-[0.58rem] text-sage">
-                  Mama Aderonke Lydia Abike Ojo
+                  Mama Lydia Aderonke Abike Ojo
                 </span>
               </span>
           </Link>
@@ -45,7 +45,7 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
           <div className="mx-auto max-w-xl">
             <div className="rule mx-auto mb-6 max-w-28" />
             <p className="font-display text-[1.4rem] font-semibold tracking-[-0.02em] text-ink">
-              Mama Aderonke Lydia Abike Ojo
+              Mama Lydia Aderonke Abike Ojo (Née Ariyibi)
             </p>
             <p className="mt-1.5 text-sm text-ink-soft">
               5 October 2026 &nbsp;·&nbsp; Burial ceremony 17–18 December 2026

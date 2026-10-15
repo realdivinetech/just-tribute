@@ -1,7 +1,7 @@
-# Tributes for Mama Aderonke Lydia Abike Ojo
+# Tributes for Mama Lydia Aderonke Abike Ojo (Née Ariyibi)
 
 A private, family-owned web application for collecting tributes for the burial
-ceremony of **Mama Aderonke Lydia Abike Ojo** on **17–18 December 2026**.
+ceremony of **Mama Lydia Aderonke Abike Ojo (Née Ariyibi)** on **17–18 December 2026**.
 
 This replaces collecting tributes through scattered WhatsApp messages and
 manually copying them into a document. Family, friends, colleagues, church

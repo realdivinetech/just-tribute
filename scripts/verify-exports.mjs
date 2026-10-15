@@ -34,7 +34,7 @@ const { buildProgrammePdf } = await import(
 
 const source = {
   coverHeading: "TRIBUTES IN LOVING MEMORY OF",
-  coverSubject: "MAMA ADERONKE LYDIA ABIKE OJO",
+  coverSubject: "MAMA LYDIA ADERONKE ABIKE OJO (NÉE ARIYIBI)",
   coverSubtitle: "17 – 18 December 2026",
   portraitUrl: null,
   tributes: [
@@ -78,7 +78,7 @@ const txt = buildProgrammeText(source, options);
 
 const txtChecks = {
   "cover heading present": txt.includes("TRIBUTES IN LOVING MEMORY OF"),
-  "subject present": txt.includes("MAMA ADERONKE LYDIA ABIKE OJO"),
+  "subject present": txt.includes("MAMA LYDIA ADERONKE ABIKE OJO (NÉE ARIYIBI)"),
   "burial dates present": txt.includes("17 – 18 December 2026"),
   "first contributor name": txt.includes("Adewale Ojo"),
   "first relationship shown": txt.includes("Eldest son"),

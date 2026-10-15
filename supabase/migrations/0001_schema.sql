@@ -1,6 +1,6 @@
 -- ---------------------------------------------------------------------------
 -- Migration 0001: Core schema
--- Private family memorial & tribute collection for Mama Aderonke Lydia Abike Ojo.
+-- Private family memorial & tribute collection for Mama Lydia Aderonke Abike Ojo (Née Ariyibi).
 --
 -- This migration only creates structure and seed rows. It does NOT grant
 -- access to anonymous visitors; that is handled in 0002_rls.sql.
@@ -108,7 +108,7 @@ create table if not exists public.programme_config (
   id integer primary key default 1 check (id = 1),
 
   cover_heading text not null default 'TRIBUTES IN LOVING MEMORY OF',
-  cover_subject text not null default 'MAMA ADERONKE LYDIA ABIKE OJO',
+  cover_subject text not null default 'MAMA LYDIA ADERONKE ABIKE OJO (NÉE ARIYIBI)',
   cover_subtitle text not null default '17 – 18 December 2026',
   portrait_path text,
 

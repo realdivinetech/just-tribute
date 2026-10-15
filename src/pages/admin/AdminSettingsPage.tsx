@@ -218,7 +218,7 @@ export default function AdminSettingsPage() {
               value={announcement}
               onChange={(e) => setAnnouncement(e.target.value)}
               className="admin-input"
-              placeholder="The family of Mama Aderonke Lydia Abike Ojo invites family, friends, colleagues, church members and well-wishers to honour her memory by submitting a tribute for the burial programme."
+              placeholder="The family of Mama Lydia Aderonke Abike Ojo (Née Ariyibi) invites family, friends, colleagues, church members and well-wishers to honour her memory by submitting a tribute for the burial programme."
             />
           </div>
 

@@ -32,7 +32,7 @@ export default function HomePage() {
   const { config, portraitUrl, error } = useProgrammeConfig();
   const announcement =
     config.family_announcement?.trim() ||
-    "The family of Mama Aderonke Lydia Abike Ojo invites you to honour her memory.";
+    "The family of Mama Lydia Aderonke Abike Ojo (Née Ariyibi) invites you to honour her memory.";
 
   return (
     <SiteLayout>
@@ -59,9 +59,11 @@ export default function HomePage() {
           <div className="max-w-2xl animate-fade-up">
             <p className="eyebrow">In loving memory</p>
             <h1 className="mt-5 font-display text-[2.4rem] leading-[1.08] tracking-[-0.03em] text-ink sm:text-5xl md:text-[3.5rem]">
-              Mama Aderonke
-              <br />
-              <span className="text-sage-deep">Lydia Abike Ojo</span>
+              Mama Lydia Aderonke{" "}
+              <span className="text-sage-deep">Abike Ojo</span>
+              <span className="mt-3 block text-[1.1rem] font-medium leading-none tracking-[-0.01em] text-ink-soft sm:text-[1.3rem]">
+                (Née Ariyibi)
+              </span>
             </h1>
 
             <div className="rule mt-8 max-w-52" />
@@ -97,7 +99,7 @@ export default function HomePage() {
               <figure className="w-60 overflow-hidden rounded-full border border-sage/30 bg-surface p-1.5 shadow-[0_24px_60px_-30px_rgba(43,47,40,0.4)] sm:w-72">
                 <img
                   src={portraitUrl}
-                  alt="Family-approved portrait of Mama Aderonke Lydia Abike Ojo"
+                  alt="Family-approved portrait of Mama Lydia Aderonke Abike Ojo (Née Ariyibi)"
                   className="aspect-[4/5] w-full rounded-full object-cover"
                 />
               </figure>

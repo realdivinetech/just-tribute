@@ -78,7 +78,7 @@ function LoginForm() {
         </div>
 
         <p className="text-[0.6875rem] leading-relaxed text-side-text">
-          In loving memory of Mama Aderonke Lydia Abike Ojo
+          In loving memory of Mama Lydia Aderonke Abike Ojo (Née Ariyibi)
         </p>
       </div>
 
