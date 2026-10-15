@@ -16,7 +16,7 @@ import { useAdminAuth } from "./AdminAuth";
 import { formatDateTime } from "../../lib/format";
 import { LIMITS } from "../../lib/validation";
 import type { Tribute, TributeStatus } from "../../lib/types";
-import { AlertBox, Field, LoadingRow, StatusBadge, TextInput, ToggleInput } from "./AdminUi";
+import { AlertBox, Field, LoadingRow, StatusBadge, TextInput } from "./AdminUi";
 
 export default function AdminTributeDetailPage() {
   const { id = "" } = useParams();
@@ -33,7 +33,6 @@ export default function AdminTributeDetailPage() {
   const [tributeTitle, setTributeTitle] = useState("");
   const [tributeText, setTributeText] = useState("");
   const [internalNotes, setInternalNotes] = useState("");
-  const [included, setIncluded] = useState(false);
 
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
@@ -64,7 +63,6 @@ export default function AdminTributeDetailPage() {
       setTributeTitle(row.tribute_title);
       setTributeText(row.tribute_text);
       setInternalNotes(row.internal_notes ?? "");
-      setIncluded(row.included_in_programme);
 
       if (row.photo_path) {
         const { data: signed } = await getSupabase()
@@ -112,7 +110,6 @@ export default function AdminTributeDetailPage() {
       tribute_title: tributeTitle.trim(),
       tribute_text: tributeText.trim(),
       internal_notes: internalNotes.trim() || null,
-      included_in_programme: included,
     });
     if (ok) {
       setSaveMessage("Changes saved. The original submitted text is preserved below.");
@@ -121,11 +118,14 @@ export default function AdminTributeDetailPage() {
   }
 
   async function handleStatus(next: TributeStatus) {
-    const ok = await persistFields({ status: next });
+    const ok = await persistFields({
+      status: next,
+      included_in_programme: next === "approved",
+    });
     if (ok) {
       setSaveMessage(
         next === "approved"
-          ? "Tribute approved."
+          ? "Tribute approved and added to the programme."
           : next === "rejected"
             ? "Tribute rejected — it will not appear in the programme."
             : "Tribute archived.",
@@ -136,12 +136,6 @@ export default function AdminTributeDetailPage() {
 
   async function handleRestoreToPending() {
     await persistFields({ status: "pending", included_in_programme: false });
-  }
-
-  async function handleToggleIncluded() {
-    const next = !included;
-    setIncluded(next);
-    await persistFields({ included_in_programme: next });
   }
 
   async function handleReorder(direction: "up" | "down") {
@@ -395,18 +389,24 @@ export default function AdminTributeDetailPage() {
               <h2 className="panel-title">Burial programme</h2>
             </div>
             <div className="panel-body">
-              <ToggleInput
-                id="included"
-                label="Include in programme"
-                checked={included}
-                disabled={saving || tribute.status !== "approved"}
-                onChange={() => void handleToggleIncluded()}
-                hint={
-                  tribute.status !== "approved"
-                    ? "Approve the tribute first."
-                    : undefined
-                }
-              />
+              <div className="flex items-center gap-2">
+                <span
+                  className={`inline-flex items-center rounded-full px-2 py-0.5 text-[0.6875rem] font-semibold uppercase tracking-wide ${
+                    tribute.included_in_programme
+                      ? "bg-accent-mist text-accent"
+                      : "bg-canvas text-ink-faint"
+                  }`}
+                >
+                  {tribute.included_in_programme
+                    ? "In programme"
+                    : "Not in programme"}
+                </span>
+              </div>
+              <p className="mt-2 text-xs leading-relaxed text-ink-faint">
+                {tribute.status === "approved"
+                  ? "Approving added this tribute to the programme. Tick or untick it per export on the Programme export page."
+                  : "Approving will add this tribute to the programme."}
+              </p>
 
               <div className="mt-5">
                 <p className="admin-label">Position</p>

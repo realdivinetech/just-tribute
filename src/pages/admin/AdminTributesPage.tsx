@@ -6,13 +6,12 @@ import { formatDateTime, truncate } from "../../lib/format";
 import type { Tribute, TributeStatus } from "../../lib/types";
 import { AlertBox, LoadingRow, PageHeader, StatusBadge } from "./AdminUi";
 
-type Tab = TributeStatus | "all" | "in-programme";
+type Tab = TributeStatus | "all";
 
 const STATUS_TABS: { value: Tab; label: string }[] = [
   { value: "all", label: "All" },
   { value: "pending", label: "Pending" },
   { value: "approved", label: "Approved" },
-  { value: "in-programme", label: "In programme" },
   { value: "rejected", label: "Rejected" },
   { value: "archived", label: "Archived" },
 ];
@@ -50,8 +49,7 @@ export default function AdminTributesPage() {
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
     return tributes.filter((t) => {
-      if (tab === "in-programme" && !t.included_in_programme) return false;
-      if (tab !== "all" && tab !== "in-programme" && t.status !== tab) {
+      if (tab !== "all" && t.status !== tab) {
         return false;
       }
       if (!needle) return true;
@@ -76,11 +74,9 @@ export default function AdminTributesPage() {
       approved: 0,
       rejected: 0,
       archived: 0,
-      "in-programme": 0,
     };
     for (const t of tributes) {
       c[t.status] = (c[t.status] ?? 0) + 1;
-      if (t.included_in_programme) c["in-programme"] += 1;
     }
     return c;
   }, [tributes]);
@@ -105,7 +101,7 @@ export default function AdminTributesPage() {
       />
 
       {!loading && !error && tributes.length > 0 && (
-        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
           <div className="stat-tile">
             <span className="stat-value">{counts.all}</span>
             <span className="stat-label">Total tributes</span>
@@ -115,13 +111,7 @@ export default function AdminTributesPage() {
             <span className="stat-label">Awaiting review</span>
           </div>
           <div className="stat-tile">
-            <span className="stat-value text-ok">{counts.approved}</span>
-            <span className="stat-label">Approved</span>
-          </div>
-          <div className="stat-tile">
-            <span className="stat-value text-accent">
-              {counts["in-programme"]}
-            </span>
+            <span className="stat-value text-accent">{counts.approved}</span>
             <span className="stat-label">In programme</span>
           </div>
         </div>
@@ -224,11 +214,6 @@ export default function AdminTributesPage() {
                       {t.tribute_title}
                     </h2>
                     <StatusBadge status={t.status} />
-                    {t.included_in_programme && (
-                      <span className="inline-flex items-center rounded-full bg-accent-mist px-2 py-0.5 text-[0.6875rem] font-semibold uppercase tracking-wide text-accent">
-                        In programme
-                      </span>
-                    )}
                   </div>
                   <p className="mt-0.5 truncate text-sm text-ink-soft">
                     {t.full_name}
