@@ -8,6 +8,7 @@ import AdminTributeDetailPage from "./pages/admin/AdminTributeDetailPage";
 import AdminProgrammePage from "./pages/admin/AdminProgrammePage";
 import AdminSettingsPage from "./pages/admin/AdminSettingsPage";
 import RequireAdmin from "./pages/admin/RequireAdmin";
+import ConfirmationPage from "./pages/ConfirmationPage";
 import NotFoundPage from "./pages/NotFoundPage";
 
 export default function App() {
@@ -15,6 +16,7 @@ export default function App() {
     <Routes>
       <Route path="/" element={<HomePage />} />
       <Route path="/submit" element={<SubmitTributePage />} />
+      <Route path="/confirmation" element={<ConfirmationPage />} />
       <Route path="/admin/login" element={<AdminLoginPage />} />
 
       <Route
