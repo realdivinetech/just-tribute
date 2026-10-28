@@ -29,7 +29,7 @@ const { buildProgrammeDocx } = await import(
 
 const source = {
   coverHeading: "TRIBUTES IN LOVING MEMORY OF",
-  coverSubject: "MAMA LYDIA ADERONKE ABIKE OJO (NÉE ARIYIBI)",
+  coverSubject: "MAMA LYDIA ADERONKE OJO (NÉE ARIYIBI)",
   coverSubtitle: "17 – 18 December 2026",
   portraitUrl: null,
   tributes: [
@@ -88,7 +88,7 @@ const checks = {
   "A4 width 11905 twips": /w:w="11905"/.test(doc),
   "A4 height 16837 twips": /w:h="16837"/.test(doc),
   "cover heading present": doc.includes("TRIBUTES IN LOVING MEMORY OF"),
-  "Mama's name on cover": doc.includes("MAMA LYDIA ADERONKE ABIKE OJO (NÉE ARIYIBI)"),
+  "Mama's name on cover": doc.includes("MAMA LYDIA ADERONKE OJO (NÉE ARIYIBI)"),
   "burial dates present": doc.includes("17 – 18 December 2026"),
   "both tribute titles present":
     doc.includes("A Mother to Us All") && doc.includes("Thank You, Mama"),

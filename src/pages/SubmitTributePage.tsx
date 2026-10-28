@@ -355,7 +355,7 @@ export default function SubmitTributePage() {
               <span>
                 I give the family permission to review this tribute, edit it for
                 length or clarity if needed, and include it in the printed burial
-                programme for Mama Lydia Aderonke Abike Ojo (Née Ariyibi). I confirm these words
+                programme for Mama Lydia Aderonke Ojo (Née Ariyibi). I confirm these words
                 are my own or that I have permission to share them.
               </span>
             </label>

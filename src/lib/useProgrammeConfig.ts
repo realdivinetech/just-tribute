@@ -5,11 +5,11 @@ import type { ProgrammeConfig } from "./types";
 const FALLBACK: ProgrammeConfig = {
   id: 1,
   cover_heading: "TRIBUTES IN LOVING MEMORY OF",
-  cover_subject: "MAMA LYDIA ADERONKE ABIKE OJO (NÉE ARIYIBI)",
+  cover_subject: "MAMA LYDIA ADERONKE OJO (NÉE ARIYIBI)",
   cover_subtitle: "17 – 18 December 2026",
   portrait_path: null,
   family_announcement:
-    "The family of Mama Lydia Aderonke Abike Ojo (Née Ariyibi) invites family, friends, colleagues, church members and well-wishers to honour her memory by submitting a tribute for the burial programme.",
+    "The family of Mama Lydia Aderonke Ojo (Née Ariyibi) invites family, friends, colleagues, church members and well-wishers to honour her memory by submitting a tribute for the burial programme.",
   updated_at: new Date(0).toISOString(),
 };
 
